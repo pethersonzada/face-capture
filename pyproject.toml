@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools==75.8.2", "wheel==0.45.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "face-capture-studio"
+version = "0.2.0"
+description = "Studio local de demonstração de visão computacional"
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+license = {file = "LICENSE"}
+dependencies = []
+
+[project.optional-dependencies]
+classic = ["numpy==1.26.4", "opencv-contrib-python==4.10.0.84", "Pillow==11.3.0"]
+deep = ["numpy==1.26.4", "opencv-contrib-python==4.10.0.84", "Pillow==11.3.0", "face-recognition==1.3.0", "dlib==19.24.6"]
+
+[project.scripts]
+face-capture = "face_capture.__main__:main"
+
+[project.gui-scripts]
+face-capture-studio = "face_capture.launcher:launch"
+
+[tool.setuptools.packages.find]
+include = ["face_capture*"]
+exclude = ["tests*"]

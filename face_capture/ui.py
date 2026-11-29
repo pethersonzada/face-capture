@@ -69,7 +69,7 @@ class App:
         tk.Label(left, text="VISUALIZAÇÃO", bg=PANEL, fg=MUTED,
                  font=("Arial", 10, "bold")).pack(anchor="w", pady=(0, 12))
         self.preview = tk.Label(left, bg="#0a101c", fg=MUTED,
-                                text="Modo simulado" if self.simulated else "Câmera desligada",
+                                text="Simulação sem câmera\n\nUse os botões para testar o fluxo." if self.simulated else "Câmera desligada",
                                 font=("Arial", 14))
         self.preview.pack(fill="both", expand=True)
         if not self.simulated:
@@ -133,6 +133,11 @@ class App:
         self.photo = None
         self.preview.configure(image="", text="Câmera desligada")
         self.status.set("Câmera desligada.")
+        if self.future is None:
+            self.session.clear()
+            self.result.set("Nenhuma comparação realizada.")
+        else:
+            self.discard_pending = True
 
     def clear(self):
         self.session.clear()
@@ -214,10 +219,14 @@ class App:
                 self.stop_camera()
                 self.status.set(f"Falha de câmera: {exc}")
             self.refresh()
-        self.root.after(60, self.tick)
+        self.tick_id = self.root.after(60, self.tick)
 
     def close(self):
+        if self.closed:
+            return
         self.closed = True
+        if getattr(self, "tick_id", None) is not None:
+            self.root.after_cancel(self.tick_id)
         try:
             self.camera.close()
         finally:
@@ -225,9 +234,9 @@ class App:
             # o processo sair. Nenhum resultado é persistido.
             self.frame = None
             self.photo = None
-            self.executor.shutdown(wait=False, cancel_futures=True)
-            if self.future is None or self.future.done():
-                self.session.clear()
+            self.executor.shutdown(wait=True, cancel_futures=True)
+            self.future = None
+            self.session.clear()
             self.root.destroy()
 
 
