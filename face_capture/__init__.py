@@ -1,2 +1,2 @@
-"""Face Capture: demonstrações locais e voluntárias."""
-__version__ = "0.2.0"
+"""Face Capture: presença local e demonstrações voluntárias."""
+__version__ = "0.3.0"

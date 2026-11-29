@@ -433,9 +433,9 @@ class OperationsApp:
                 self.quality.set("Amostra aceita. " + quality.message)
             elif mode == "operation" and self.operator_confirm.get():
                 if value is None:
-                    self.result.set("Sem correspondência confiável para demonstração.")
+                    self.result.set("Sem correspondência aceita pelo limiar experimental.")
                 else:
-                    saved = self.store.record(value.person_id, self.operation_cooldown, source="biometric", distance=value.distance)
+                    saved = self.store.record(value.person_id, self.operation_cooldown, source="biometric", distance=value.distance, enrollment_revision=value.enrollment_revision)
                     self.result.set(f"{value.name} | {value.code}\nDistância: {value.distance:.4f}\n" + ("Presença registrada" if saved else "Registro recente"))
         except CaptureError as exc:
             if mode == "enroll":

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "face-capture-studio"
-version = "0.2.0"
-description = "Studio local de demonstração de visão computacional"
+version = "0.3.0"
+description = "Central local de presença e demonstração de visão computacional"
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
 license = {file = "LICENSE"}

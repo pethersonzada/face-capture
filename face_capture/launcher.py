@@ -13,7 +13,7 @@ def launch() -> int:
 
     root = tk.Tk()
     root.title("Face Capture Studio")
-    root.geometry("520x310")
+    root.geometry("580x390")
     root.resizable(False, False)
     root.configure(bg="#101827")
     choice = None
@@ -25,18 +25,19 @@ def launch() -> int:
 
     tk.Label(root, text="FACE CAPTURE  /  STUDIO", bg="#101827", fg="#8fb7ff",
              font=("Arial", 11, "bold")).pack(anchor="w", padx=28, pady=(24, 6))
-    tk.Label(root, text="Iniciar demonstração", bg="#101827", fg="#f0f4fb",
+    tk.Label(root, text="Central de presença", bg="#101827", fg="#f0f4fb",
              font=("Arial", 22, "bold")).pack(anchor="w", padx=28)
-    tk.Label(root, text="Escolha o modo. Nenhuma imagem é salva.",
+    tk.Label(root, text="Escolha o modo. O cadastro biométrico é opcional.",
              bg="#101827", fg="#afbdd0", font=("Arial", 11)).pack(anchor="w", padx=28, pady=(5, 18))
+    ttk.Button(root, text="Abrir central de presença", command=lambda: select("operations")).pack(fill="x", padx=28, pady=5, ipady=6)
     ttk.Button(root, text="Simulação sem câmera", command=lambda: select("demo")).pack(fill="x", padx=28, pady=5, ipady=6)
     ttk.Button(root, text="Comparação clássica (câmera)", command=lambda: select("lbph")).pack(fill="x", padx=28, pady=5, ipady=6)
-    tk.Label(root, text="Protótipo experimental • uso local e voluntário",
+    tk.Label(root, text="Versão 0.3.0 • terminal supervisionado e uso local",
              bg="#101827", fg="#afbdd0", font=("Arial", 10)).pack(anchor="w", padx=28, pady=(16, 0))
     root.mainloop()
     if choice is None:
         return 0
-    code = main(["--engine", choice])
+    code = main(["--operations", "--engine", "lbph"] if choice == "operations" else ["--engine", choice])
     if code:
         error_root = tk.Tk()
         error_root.withdraw()

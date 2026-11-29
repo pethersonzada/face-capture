@@ -28,6 +28,7 @@ jobs:
           /tmp/studio-wheel/bin/python -m pip install dist/*.whl
           cd /tmp
           /tmp/studio-wheel/bin/face-capture --headless-demo
+          /tmp/studio-wheel/bin/face-capture --check-mvp
       - uses: actions/upload-artifact@v4
         with:
           name: face-capture-python
@@ -72,20 +73,22 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & .\dist\FaceCaptureStudio\FaceCaptureStudio.exe --check-runtime
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & .\dist\FaceCaptureStudio\FaceCaptureStudio.exe --check-mvp
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python scripts/collect_notices.py dist/FaceCaptureStudio/avisos-terceiros
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item LICENSE dist/FaceCaptureStudio/LICENSE.txt
           Copy-Item README.md dist/FaceCaptureStudio/LEIA-ME.md
           Copy-Item docs/validacao-comercial.md dist/FaceCaptureStudio/CHECKLIST.md
           python -m pip inspect | Out-File -Encoding utf8 dist/FaceCaptureStudio/inventario-build.json
-          Compress-Archive -Path dist/FaceCaptureStudio -DestinationPath FaceCaptureStudio-Windows-x64.zip
-          $hash = (Get-FileHash FaceCaptureStudio-Windows-x64.zip -Algorithm SHA256).Hash.ToLower()
-          "$hash  FaceCaptureStudio-Windows-x64.zip" | Out-File -Encoding ascii SHA256SUMS.txt
+          Compress-Archive -Path dist/FaceCaptureStudio -DestinationPath FaceCaptureStudio-0.3.0-Windows-x64.zip
+          $hash = (Get-FileHash FaceCaptureStudio-0.3.0-Windows-x64.zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  FaceCaptureStudio-0.3.0-Windows-x64.zip" | Out-File -Encoding ascii SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: face-capture-windows-x64
+          name: face-capture-studio-0.3.0-windows-x64
           path: |
-            FaceCaptureStudio-Windows-x64.zip
+            FaceCaptureStudio-0.3.0-Windows-x64.zip
             SHA256SUMS.txt
           if-no-files-found: error
 

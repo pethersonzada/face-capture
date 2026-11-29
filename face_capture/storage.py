@@ -139,10 +139,10 @@ class Store:
             raise ValueError("O cadastro biométrico exige autorização explícita.")
         if not MIN_SAMPLES <= len(descriptors) <= MAX_SAMPLES:
             raise ValueError(f"Capture de {MIN_SAMPLES} a {MAX_SAMPLES} amostras.")
-        if len(set(descriptors)) != len(descriptors):
-            raise ValueError("Capture amostras diferentes.")
         if any(not isinstance(x, bytes) or not 0 < len(x) <= MAX_DESCRIPTOR_BYTES for x in descriptors):
             raise ValueError("Descritor inválido.")
+        if len(set(descriptors)) != len(descriptors):
+            raise ValueError("Capture amostras diferentes.")
         method = clean_text(method, "Método", 64)
         with self.transaction():
             if not self.person(person_id)["active"]:
@@ -151,7 +151,7 @@ class Store:
             self.db.executemany("INSERT INTO samples(person_id,method,descriptor) VALUES (?,?,?)",
                                 [(person_id, method, x) for x in descriptors])
             self.db.execute("UPDATE people SET consent_version=?,consent_at=? WHERE id=?",
-                            (NOTICE_VERSION, int(time.time()), person_id))
+                            (NOTICE_VERSION, time.time_ns(), person_id))
 
     def revoke_biometrics(self, person_id: int):
         with self.transaction():
@@ -166,12 +166,12 @@ class Store:
 
     def gallery(self, method: str):
         return self.db.execute("""
-            SELECT p.id,p.code,p.name,s.descriptor FROM samples s JOIN people p ON p.id=s.person_id
+            SELECT p.id,p.code,p.name,p.consent_at,s.descriptor FROM samples s JOIN people p ON p.id=s.person_id
             WHERE p.active=1 AND p.consent_version=? AND s.method=? ORDER BY p.id,s.id
         """, (NOTICE_VERSION, method)).fetchall()
 
     def record(self, person_id: int, cooldown: int = 60, *, source: str = "manual",
-               distance: float | None = None, now: int | None = None) -> bool:
+               distance: float | None = None, now: int | None = None, enrollment_revision: int | None = None) -> bool:
         import math
         if not 1 <= cooldown <= 86400:
             raise ValueError("Intervalo inválido (1–86400 segundos).")
@@ -186,7 +186,7 @@ class Store:
             person = self.person(person_id)
             if not person["active"]:
                 raise ValueError("Pessoa desativada.")
-            if source == "biometric" and (person["consent_version"] != NOTICE_VERSION or not self.db.execute(
+            if source == "biometric" and (enrollment_revision is None or person["consent_at"] != enrollment_revision or person["consent_version"] != NOTICE_VERSION or not self.db.execute(
                     "SELECT 1 FROM samples WHERE person_id=? LIMIT 1", (person_id,)).fetchone()):
                 raise ValueError("Cadastro biométrico não está autorizado.")
             last = self.db.execute("SELECT MAX(occurred_at) FROM attendance WHERE person_id=?", (person_id,)).fetchone()[0]

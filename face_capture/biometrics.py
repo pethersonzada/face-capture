@@ -96,6 +96,7 @@ class Match:
     code: str
     name: str
     distance: float
+    enrollment_revision: int
 
 
 class Gallery:
@@ -105,15 +106,15 @@ class Gallery:
         self.people = {}
         for row in records:
             engine.decode(row["descriptor"])
-            self.people.setdefault(row["id"], (row["code"], row["name"], []))[2].append(row["descriptor"])
+            self.people.setdefault(row["id"], (row["code"], row["name"], row["consent_at"], []))[3].append(row["descriptor"])
 
     def match(self, candidate):
         import math
         scores = []
-        for person_id, (code, name, samples) in self.people.items():
+        for person_id, (code, name, revision, samples) in self.people.items():
             distance = min(self.engine.distance(sample, candidate) for sample in samples)
             if math.isfinite(distance) and distance >= 0:
-                scores.append(Match(person_id, code, name, distance))
+                scores.append(Match(person_id, code, name, distance, revision))
         scores.sort(key=lambda item: item.distance)
         if not scores or scores[0].distance >= self.engine.threshold:
             return None
