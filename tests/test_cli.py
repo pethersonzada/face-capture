@@ -10,7 +10,7 @@ class CLITests(unittest.TestCase):
         root = str(Path(__file__).resolve().parents[1])
         with tempfile.TemporaryDirectory() as directory:
             import os
-            env = dict(os.environ, PYTHONPATH=root, PYTHONDONTWRITEBYTECODE="1")
+            env = dict(os.environ, PYTHONPATH=root, PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1")
             result = subprocess.run(
                 [sys.executable, "-m", "face_capture", "--headless-demo"],
                 cwd=directory, env=env, text=True, capture_output=True,

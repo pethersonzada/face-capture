@@ -9,6 +9,7 @@ class EngineTests(unittest.TestCase):
     def setUp(self):
         self.frame = Mock(ndim=3, shape=(100, 100, 3))
         self.cv2 = Mock()
+        self.cv2.data.haarcascades = '/synthetic/'
         self.deep = Mock()
 
     def test_deep_rejects_zero_or_multiple_faces(self):
