@@ -11,10 +11,35 @@ def main(argv=None, default_engine="demo") -> int:
     parser = argparse.ArgumentParser(description="Face Capture | Demonstração local")
     parser.add_argument("--engine", choices=("demo", "deep", "lbph"), default=default_engine)
     parser.add_argument("--camera", type=int, default=0, help="Índice da câmera (padrão: 0)")
-    parser.add_argument("--headless-demo", action="store_true", help="Simulação sem GUI ou câmera")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--headless-demo", action="store_true", help="Simulação sem GUI ou câmera")
+    modes.add_argument("--check-runtime", action="store_true", help="Verificar bibliotecas clássicas sem câmera")
     args = parser.parse_args(argv)
     if args.camera < 0:
         parser.error("--camera deve ser maior ou igual a zero")
+
+    if args.check_runtime:
+        try:
+            import cv2
+            import numpy as np
+            from PIL import ImageTk
+            import tkinter
+            detector = cv2.CascadeClassifier(
+                cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
+            )
+            if detector.empty():
+                raise RuntimeError("Detector clássico ausente.")
+            model = cv2.face.LBPHFaceRecognizer_create()
+            sample = np.zeros((200, 200), dtype=np.uint8)
+            model.train([sample], np.array([0], dtype=np.int32))
+            _, distance = model.predict(sample)
+            if distance != 0.0:
+                raise RuntimeError("Falha no teste de matriz artificial.")
+            print("Bibliotecas clássicas disponíveis; nenhuma câmera foi aberta.")
+        except Exception as exc:
+            print(f"Falha de ambiente: {exc}", file=sys.stderr)
+            return 1
+        return 0
 
     if args.headless_demo:
         session = Session(make_engine("demo"))

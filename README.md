@@ -78,7 +78,7 @@ O backend de embeddings permanece opcional (`".[deep]"`) e exige uma instalaçã
 O workflow **Distribuição do Studio** gera wheel, código-fonte e um ZIP portátil
 Windows x64 com o executável, método clássico, modo simulado e avisos de terceiros.
 Após um build aprovado, os artefatos ficam disponíveis na aba Actions. Extraia todo
-o ZIP antes de abrir o executável. O pacote não é um instalador assinado e não
+o ZIP antes de abrir o executável. O executável inclui o comando `--check-runtime` para verificar as bibliotecas clássicas sem câmera. O pacote não é um instalador assinado e não
 inclui dlib. Não publique como versão comercial final antes de cumprir o
 [checklist de entrega](docs/validacao-comercial.md).
 

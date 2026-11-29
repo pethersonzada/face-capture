@@ -9,7 +9,7 @@ def launch() -> int:
         return main()
 
     import tkinter as tk
-    from tkinter import ttk
+    from tkinter import messagebox, ttk
 
     root = tk.Tk()
     root.title("Face Capture Studio")
@@ -34,7 +34,17 @@ def launch() -> int:
     tk.Label(root, text="Protótipo experimental • uso local e voluntário",
              bg="#101827", fg="#afbdd0", font=("Arial", 10)).pack(anchor="w", padx=28, pady=(16, 0))
     root.mainloop()
-    return main(["--engine", choice]) if choice else 0
+    if choice is None:
+        return 0
+    code = main(["--engine", choice])
+    if code:
+        error_root = tk.Tk()
+        error_root.withdraw()
+        try:
+            messagebox.showerror("Face Capture Studio", "Não foi possível abrir o modo selecionado. Verifique as dependências e consulte o LEIA-ME.", parent=error_root)
+        finally:
+            error_root.destroy()
+    return code
 
 
 if __name__ == "__main__":
