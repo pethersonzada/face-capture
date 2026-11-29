@@ -1,106 +1,107 @@
-# Sistema de Reconhecimento Facial - Face Capture
+# Face Capture Studio
 
-<div align="center">
+**Central desktop de presença local • v0.3.0**
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![OpenCV](https://img.shields.io/badge/OpenCV-4.x-red?style=for-the-badge&logo=opencv&logoColor=white)](https://opencv.org/)
-[![MediaPipe](https://img.shields.io/badge/MediaPipe-Google-orange?style=for-the-badge&logo=google&logoColor=white)](https://developers.google.com/mediapipe)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
-[![Status](https://img.shields.io/badge/Status-Otimizado_%26_Pronto-success?style=for-the-badge)]()
+Aplicação experimental para terminal supervisionado, com cadastro administrativo, registro manual, comparação facial de adultos voluntários e relatórios locais. Não é um sistema certificado de identidade, segurança ou controle de portas.
 
-*Um ecossistema completo de visão computacional contendo duas abordagens técnicas (Deep Learning vs. Classificador Clássico) voltado para automação de chamadas, controle de presença e segurança.*
+## Funcionalidades
 
-</div>
+- Cadastro de nome, matrícula única, função ou turma; busca, ativação, desativação e exclusão.
+- Cadastro facial opcional de 3 a 8 amostras distintas, capturadas pela webcam ou importadas de arquivos JPG/PNG. Rejeita quadros sem rosto, com múltiplos rostos ou qualidade insuficiente.
+- Descritores versionados no SQLite; a aplicação não copia nem salva fotografias.
+- Operação contínua com um rosto por quadro e registro de presença por correspondência experimental; resultado sem equivalência a porcentagem de confiança.
+- Alternativa de registro manual por matrícula, disponível sem biometria.
+- Intervalo entre registros configurável (60 segundos por padrão), inclusive após reiniciar o programa.
+- Relatórios com filtros por período e matrícula; exportação CSV UTF-8 e Excel XLSX.
+- Aviso inicial, autorização individual, revogação de biometria e exclusão de cadastro e histórico.
+- Demonstração sem câmera preservada.
 
----
+## Windows x64
 
-## Sobre o Projeto
+Na aba **Actions**, abra uma execução aprovada do workflow **Distribuição do Studio** e baixe o artefato `face-capture-studio-0.3.0-windows-x64`. Extraia o ZIP externo e depois `FaceCaptureStudio-0.3.0-Windows-x64.zip`. Mantenha a pasta completa e abra `FaceCaptureStudio.exe`. Verifique o SHA-256 do ZIP com `Get-FileHash`.
 
-Este projeto foi idealizado originalmente para aplicação no **ambiente escolar**, com o propósito de substituir o método tradicional de chamada manual. A tecnologia permite o controle automatizado e preciso de presença de alunos, otimizando o fluxo de entrada e saída, reduzindo falhas humanas e fornecendo registros digitais em tempo real para maior segurança institucional.
+O executável inclui o método clássico LBPH; o backend opcional de embeddings dlib exige instalação Python separada e não está incluído. O executável é portátil, não assinado e não possui certificação comercial.
 
-O repositório disponibiliza duas soluções técnicas distintas e otimizadas, blindadas contra erros comuns de execução (como falhas de dimensionamento, ausência de rostos nas fotos ou crashes de diretórios vazios).
+## Instalação Python
 
----
+Python 3.11 ou 3.12 de 64 bits, Tkinter (no Linux, normalmente python3-tk), ambiente virtual:
 
-## Abordagens Implementadas
+```bash
+python -m venv .venv
+# Ative o ambiente conforme seu sistema operacional.
+python -m pip install ".[classic]"
+face-capture-studio
+```
 
-### 1. Abordagem Moderna: `face_recognition` (Recomendada)
-Baseada em aprendizado profundo (*deep learning*), esta abordagem mapeia os traços faciais gerando vetores de características (*embeddings*) altamente precisos.
-* **Funcionalidades**:
-  * Detecção e reconhecimento robusto de rostos em tempo real.
-  * Cadastro interativo de novos usuários via webcam utilizando caixas de diálogo intuitivas (`Tkinter`).
-  * Validação prévia de quadros para evitar o salvamento de imagens corrompidas ou sem rostos.
-  * Alta tolerância a variações de iluminação e ângulos de rotação.
+Ou use diretamente:
 
-### 2. Abordagem Clássica: OpenCV + MediaPipe + LBPH
-Abordagem tradicional baseada em histogramas de texturas locais.
-* **Funcionalidades**:
-  * Detecção de faces de alta performance através do **MediaPipe** (Google).
-  * Rotina automatizada para captura sequencial de 100 imagens de treino por usuário.
-  * Treinamento e salvamento de modelo descritivo utilizando o algoritmo **LBPH** (*Local Binary Patterns Histograms*).
-  * Classificação e identificação em tempo real via matrizes de cinza redimensionadas.
+```bash
+python -m pip install -r requirements.txt
+python -m face_capture --operations --engine lbph
+python -m face_capture --headless-demo
+python -m face_capture --check-runtime
+python -m face_capture --check-mvp
+```
 
----
+Método opcional de embeddings:
 
-## Dependências (`requirements.txt`)
+```bash
+python -m pip install -r requirements-deep.txt
+python -m face_capture --operations --engine deep
+```
 
-Para facilitar a instalação de todas as bibliotecas necessárias de uma só vez, utilize o arquivo `requirements.txt` com o seguinte conteúdo:
+O dlib pode exigir CMake e compilador C++. Esse backend não foi validado no pipeline Windows. Os descritores dos dois métodos são incompatíveis; ao mudar o método, recadastre a biometria com autorização. Os atalhos antigos continuam abrindo a demonstração temporária.
+
+## Operação
+
+1. Abra a central e leia o aviso de uso. Cadastre a pessoa na aba Pessoas.
+2. Para usar biometria, selecione uma pessoa adulta que tenha autorizado explicitamente, inicie a captura ou importe fotos próprias e salve pelo menos três amostras diferentes.
+3. Na aba Operação, confirme supervisão e participantes autorizados, configure o intervalo e ligue a câmera. Mantenha somente um participante no quadro.
+4. O resultado experimental é registrado localmente se aceito pelo método e se não houver registro recente. O operador deve revisar erros e usar o registro manual quando necessário.
+5. Na aba Relatórios, filtre período e matrícula e exporte CSV ou XLSX. O filtro usa o horário local do computador; os registros são armazenados como segundos UTC.
+6. Desative uma pessoa para interromper registros; revogue biometria para excluir descritores mantendo presença anterior; exclua a pessoa para remover também seu histórico.
+
+## Armazenamento e arquitetura
+
+O diretório é criado automaticamente, independentemente da localização do executável:
+
+- Windows: `%LOCALAPPDATA%\FaceCaptureStudio\presenca.sqlite3`
+- Linux: `${XDG_DATA_HOME:-~/.local/share}/FaceCaptureStudio/presenca.sqlite3`
+- macOS: `~/Library/Application Support/FaceCaptureStudio/presenca.sqlite3`
+
+Banco com chaves estrangeiras, índices, transações, consultas parametrizadas e `secure_delete`. Descritores ficam em BLOBs, sem uma pasta de fotos. A aplicação não transmite dados pela rede. O banco não tem criptografia própria: restrinja o acesso à conta do sistema e use criptografia de disco adequada. Backups, arquivos exportados e fotos de origem não são apagados pelo aplicativo.
 
 ```text
-face-recognition>=1.3.0
-opencv-python>=4.8.0
-numpy>=1.24.0
-mediapipe>=0.10.0
+face_capture/
+  storage.py       SQLite, cadastros e cooldown transacional
+  biometrics.py    descritores e índice local em memória
+  reports.py       exportação CSV e XLSX
+  operations.py    interface administrativa e fluxo de operação
+  camera.py        ciclo de vida da webcam
+  session.py       demonstração temporária
+  engines.py       adaptadores da demonstração
+  selfcheck.py     teste integrado com dados artificiais
+tests/             testes unitários e de interface
+.github/workflows/ validação, auditoria e empacotamento
 ```
----
 
-## Como Usar
+O MVP é de estação única, com processamento serial em thread de trabalho e comparação em memória proporcional ao número de amostras. Não possui servidor, autenticação administrativa própria, sincronização, suporte multiunidade ou garantia de capacidade em grande escala.
 
-### 1. Instalação das Dependências
-
-Clone o repositório e instale as dependências executando o comando abaixo:
+## Testes e distribuição
 
 ```bash
-pip install -r requirements.txt
+python -m unittest discover -s tests -v
+python -m face_capture --check-mvp
 ```
 
-> **Nota:** O pacote `face-recognition` depende da biblioteca `dlib`. No sistema operacional Windows, pode ser necessário instalar previamente o **Visual Studio Build Tools**.
+O CI executa testes Windows/Linux, testes em display virtual e OpenCV com dados artificiais, instalação do wheel, execução do pacote portátil e auditoria de dependências. Aprovação desses testes não mede precisão facial, segurança de bibliotecas nativas ou funcionamento em uma webcam real.
 
----
+## Privacidade e limites
 
-### 2. Execução do Projeto
+A autorização individual é registrada com a versão do aviso. A opção manual deve estar disponível sem prejuízo à pessoa. Não use para vigilância, reconhecimento de transeuntes, menores ou autorização automática de portas. A qualidade de imagem e os limiares biométricos são heurísticas experimentais, sem calibração independente; não representam probabilidade nem impedem ataques por fotografia. Resultados de presença exigem supervisão e correção humana.
 
-Escolha uma das abordagens disponíveis para rodar o sistema:
+O aviso e a revogação são controles técnicos iniciais, não certificação de conformidade com LGPD. Antes de implantação, o responsável deve avaliar finalidade, base legal, necessidade, retenção, direitos do titular, segurança, auditoria e alternativa não biométrica. Consulte o [checklist comercial](docs/validacao-comercial.md).
 
-#### **Opção A: Abordagem Moderna (`face_recognition.py`)**
+## Licença
 
-```bash
-python codigo-face_recognition.py
-```
-* **Como utilizar:** Responda ao diálogo gráfico exibido na tela, pressione a tecla `s` para capturar a imagem do rosto e insira o nome correspondente. O sistema realizará o reconhecimento em tempo real.
-* **Sair:** Pressione a tecla `q`.
-
-#### **Opção B: Abordagem Clássica (`LBPH + MediaPipe`)**
-
-```bash
-python codigo-LBPH.py
-```
-* **Como utilizar:** Siga os passos indicados no terminal para cadastrar novas pessoas e efetuar o treinamento do modelo.
-* **Sair:** Pressione a tecla `Esc`.
-
----
-
-## Comparativo: LBPH vs. Face Recognition
-
-| Critério | LBPH (Clássica) | Face Recognition (Moderna) |
-| :--- | :--- | :--- |
-| **Precisão** | Baixa/Média *(sensível a sombras e ruídos no ambiente)*. | Alta *(baseada em redes neurais profundas)*. |
-| **Ambiente** | Exige iluminação e ambiente controlados. | Tolera variações de iluminação e ângulos. |
-| **Erros** | Maior risco de falso positivo *(pode classificar sombras como rostos)*. | Menor taxa de erro *(utiliza cálculo de distância métrica)*. |
-
----
-
-## Notas Finais
-
-* **Recomendação:** Dê preferência ao uso do script `face_recognition.py` devido à maior estabilidade e precisão em cenários reais do dia a dia.
-* **Código Educacional:** Sinta-se totalmente livre para modificar, evoluir e adaptar este projeto. Todos os scripts estão comentados linha a linha para facilitar o seu aprendizado e estudo.
+MIT, conforme [LICENSE](LICENSE). Dependências e modelos de terceiros têm licenças próprias. A distribuição exige revisão de avisos e componentes nativos.

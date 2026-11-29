@@ -1,0 +1,41 @@
+name: Validação do protótipo
+on:
+  push:
+    branches: [main, evolucao-prototipo]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    name: Python ${{ matrix.python }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.11', '3.12']
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m compileall -q face_capture tests
+      - run: python -m unittest discover -s tests -v
+      - run: python -m face_capture --headless-demo
+      - run: python -m face_capture --check-mvp
+
+  dependencias:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pip check
+      - run: python -c "import cv2; import numpy; import PIL; assert hasattr(cv2.face, 'LBPHFaceRecognizer_create')"
