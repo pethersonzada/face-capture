@@ -81,14 +81,14 @@ jobs:
           Copy-Item README.md dist/FaceCaptureStudio/LEIA-ME.md
           Copy-Item docs/validacao-comercial.md dist/FaceCaptureStudio/CHECKLIST.md
           python -m pip inspect | Out-File -Encoding utf8 dist/FaceCaptureStudio/inventario-build.json
-          Compress-Archive -Path dist/FaceCaptureStudio -DestinationPath FaceCaptureStudio-0.3.0-Windows-x64.zip
-          $hash = (Get-FileHash FaceCaptureStudio-0.3.0-Windows-x64.zip -Algorithm SHA256).Hash.ToLower()
-          "$hash  FaceCaptureStudio-0.3.0-Windows-x64.zip" | Out-File -Encoding ascii SHA256SUMS.txt
+          Compress-Archive -Path dist/FaceCaptureStudio -DestinationPath FaceCaptureStudio-0.3.1-Windows-x64.zip
+          $hash = (Get-FileHash FaceCaptureStudio-0.3.1-Windows-x64.zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  FaceCaptureStudio-0.3.1-Windows-x64.zip" | Out-File -Encoding ascii SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: face-capture-studio-0.3.0-windows-x64
+          name: face-capture-studio-0.3.1-windows-x64
           path: |
-            FaceCaptureStudio-0.3.0-Windows-x64.zip
+            FaceCaptureStudio-0.3.1-Windows-x64.zip
             SHA256SUMS.txt
           if-no-files-found: error
 

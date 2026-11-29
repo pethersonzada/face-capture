@@ -12,7 +12,7 @@ def launch() -> int:
     from tkinter import messagebox, ttk
 
     root = tk.Tk()
-    root.title("Face Capture Studio")
+    root.title("Face Recognition Studio")
     root.geometry("580x390")
     root.resizable(False, False)
     root.configure(bg="#101827")
@@ -23,7 +23,7 @@ def launch() -> int:
         choice = value
         root.destroy()
 
-    tk.Label(root, text="FACE CAPTURE  /  STUDIO", bg="#101827", fg="#8fb7ff",
+    tk.Label(root, text="FACE RECOGNITION  /  STUDIO", bg="#101827", fg="#8fb7ff",
              font=("Arial", 11, "bold")).pack(anchor="w", padx=28, pady=(24, 6))
     tk.Label(root, text="Central de presença", bg="#101827", fg="#f0f4fb",
              font=("Arial", 22, "bold")).pack(anchor="w", padx=28)
@@ -32,7 +32,7 @@ def launch() -> int:
     ttk.Button(root, text="Abrir central de presença", command=lambda: select("operations")).pack(fill="x", padx=28, pady=5, ipady=6)
     ttk.Button(root, text="Simulação sem câmera", command=lambda: select("demo")).pack(fill="x", padx=28, pady=5, ipady=6)
     ttk.Button(root, text="Comparação clássica (câmera)", command=lambda: select("lbph")).pack(fill="x", padx=28, pady=5, ipady=6)
-    tk.Label(root, text="Versão 0.3.0 • terminal supervisionado e uso local",
+    tk.Label(root, text="Versão 0.3.1 • terminal supervisionado e uso local",
              bg="#101827", fg="#afbdd0", font=("Arial", 10)).pack(anchor="w", padx=28, pady=(16, 0))
     root.mainloop()
     if choice is None:
@@ -42,7 +42,7 @@ def launch() -> int:
         error_root = tk.Tk()
         error_root.withdraw()
         try:
-            messagebox.showerror("Face Capture Studio", "Não foi possível abrir o modo selecionado. Verifique as dependências e consulte o LEIA-ME.", parent=error_root)
+            messagebox.showerror("Face Recognition Studio", "Não foi possível abrir o modo selecionado. Verifique as dependências e consulte o LEIA-ME.", parent=error_root)
         finally:
             error_root.destroy()
     return code

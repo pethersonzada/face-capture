@@ -15,12 +15,19 @@ def main(argv=None, default_engine="demo") -> int:
     parser.add_argument("--camera", type=int, default=0, help="Índice da câmera (padrão: 0)")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--operations", action="store_true", help="Central de presença local")
+    modes.add_argument("--check-cloud", action="store_true", help="Verificar conexão com a API de produção")
     modes.add_argument("--check-mvp", action="store_true", help="Validar fluxo de presença com dados artificiais")
     modes.add_argument("--headless-demo", action="store_true", help="Simulação sem GUI ou câmera")
     modes.add_argument("--check-runtime", action="store_true", help="Verificar bibliotecas clássicas sem câmera")
     args = parser.parse_args(argv)
     if args.camera < 0:
         parser.error("--camera deve ser maior ou igual a zero")
+
+    if args.check_cloud:
+        from .cloud import check_cloud
+        online = check_cloud()
+        print('API conectada.' if online else 'API indisponível; modo local preservado.')
+        return 0 if online else 1
 
     if args.check_mvp:
         try:

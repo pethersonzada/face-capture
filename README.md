@@ -1,6 +1,6 @@
-# Face Capture Studio
+# Face Recognition Studio
 
-**Central desktop de presença local • v0.3.0**
+**Central desktop de presença local • v0.3.1**
 
 Aplicação experimental para terminal supervisionado, com cadastro administrativo, registro manual, comparação facial de adultos voluntários e relatórios locais. Não é um sistema certificado de identidade, segurança ou controle de portas.
 
@@ -18,7 +18,7 @@ Aplicação experimental para terminal supervisionado, com cadastro administrati
 
 ## Windows x64
 
-Na aba **Actions**, abra uma execução aprovada do workflow **Distribuição do Studio** e baixe o artefato `face-capture-studio-0.3.0-windows-x64`. Extraia o ZIP externo e depois `FaceCaptureStudio-0.3.0-Windows-x64.zip`. Mantenha a pasta completa e abra `FaceCaptureStudio.exe`. Verifique o SHA-256 do ZIP com `Get-FileHash`.
+Na aba **Actions**, abra uma execução aprovada do workflow **Distribuição do Studio** e baixe o artefato `face-capture-studio-0.3.1-windows-x64`. Extraia o ZIP externo e depois `FaceCaptureStudio-0.3.1-Windows-x64.zip`. Mantenha a pasta completa e abra `FaceCaptureStudio.exe`. Verifique o SHA-256 do ZIP com `Get-FileHash`.
 
 O executável inclui o método clássico LBPH; o backend opcional de embeddings dlib exige instalação Python separada e não está incluído. O executável é portátil, não assinado e não possui certificação comercial.
 
@@ -69,7 +69,7 @@ O diretório é criado automaticamente, independentemente da localização do ex
 - Linux: `${XDG_DATA_HOME:-~/.local/share}/FaceCaptureStudio/presenca.sqlite3`
 - macOS: `~/Library/Application Support/FaceCaptureStudio/presenca.sqlite3`
 
-Banco com chaves estrangeiras, índices, transações, consultas parametrizadas e `secure_delete`. Descritores ficam em BLOBs, sem uma pasta de fotos. A aplicação não transmite dados pela rede. O banco não tem criptografia própria: restrinja o acesso à conta do sistema e use criptografia de disco adequada. Backups, arquivos exportados e fotos de origem não são apagados pelo aplicativo.
+Banco com chaves estrangeiras, índices, transações, consultas parametrizadas e `secure_delete`. Descritores ficam em BLOBs, sem uma pasta de fotos. O desktop consulta apenas o endpoint público de saúde da API, sem enviar cadastros, históricos ou biometria. O banco não tem criptografia própria: restrinja o acesso à conta do sistema e use criptografia de disco adequada. Backups, arquivos exportados e fotos de origem não são apagados pelo aplicativo.
 
 ```text
 face_capture/
@@ -86,6 +86,14 @@ tests/             testes unitários e de interface
 ```
 
 O MVP é de estação única, com processamento serial em thread de trabalho e comparação em memória proporcional ao número de amostras. Não possui servidor, autenticação administrativa própria, sincronização, suporte multiunidade ou garantia de capacidade em grande escala.
+
+## Integração com a plataforma
+
+- Site: https://face-recognition-frontend-rho.vercel.app
+- API: https://face-recognition-backend-dt95.onrender.com/health
+- O desktop verifica disponibilidade em uma thread independente; o registro e a exportação continuam no SQLite, mesmo sem rede.
+- Para desativar qualquer consulta, configure FACE_RECOGNITION_OFFLINE=1 antes de abrir a aplicação.
+- `python -m face_capture --check-cloud` verifica a conectividade. Não há sincronização administrativa, autenticação remota nem envio de dados biométricos nesta versão.
 
 ## Testes e distribuição
 

@@ -7,6 +7,7 @@ from tkinter import filedialog, messagebox, ttk
 
 from .biometrics import DescriptorEngine, Gallery
 from .camera import Camera
+from .cloud import check_cloud
 from .reports import export_csv, export_xlsx
 from .session import CaptureError
 from .storage import MAX_SAMPLES, MIN_SAMPLES, NOTICE_VERSION, Store, local_timestamp
@@ -37,6 +38,9 @@ class OperationsApp:
         self.camera = Camera(camera_index)
         self.executor = ThreadPoolExecutor(max_workers=1)
         self.future = None
+        self.cloud_executor = ThreadPoolExecutor(max_workers=1)
+        self.cloud_future = None
+        self.cloud_status = tk.StringVar(value='API: verificando conexão…')
         self.generation = 0
         self.mode = None
         self.frame = self.photo = None
@@ -59,7 +63,7 @@ class OperationsApp:
         self.end_date = tk.StringVar(value=date.today().isoformat())
         self.filter_code = tk.StringVar()
         self.sample_count = tk.StringVar(value="0 amostras")
-        root.title("Face Capture Studio 0.3.0 | Presença")
+        root.title("Face Recognition Studio 0.3.1 | Presença")
         root.geometry("1170x780")
         root.minsize(960, 690)
         root.configure(bg="#101827")
@@ -67,6 +71,7 @@ class OperationsApp:
         self.build()
         self.refresh_people()
         self.refresh_history()
+        self.refresh_cloud()
         self.tick_id = root.after(80, self.tick)
 
     def build(self):
@@ -77,12 +82,14 @@ class OperationsApp:
         style.configure("TNotebook.Tab", padding=(16, 9))
         header = tk.Frame(self.root, bg="#101827")
         header.pack(fill="x", padx=24, pady=18)
-        tk.Label(header, text="FACE CAPTURE  /  STUDIO", bg="#101827", fg="#8fb7ff",
+        tk.Label(header, text="FACE RECOGNITION  /  STUDIO", bg="#101827", fg="#8fb7ff",
                  font=("Arial", 11, "bold")).pack(anchor="w")
         tk.Label(header, text="Central de presença", bg="#101827", fg="#f0f4fb",
                  font=("Arial", 24, "bold")).pack(anchor="w")
         tk.Label(header, text="Terminal local supervisionado • " + self.engine.key,
                  bg="#101827", fg="#afbdd0").pack(anchor="w", pady=(5, 0))
+        tk.Label(header, textvariable=self.cloud_status, bg="#101827", fg="#afbdd0").pack(anchor="w", pady=(5, 0))
+        ttk.Button(header, text="Verificar conexão", command=self.refresh_cloud).pack(anchor="e")
         self.tabs = ttk.Notebook(self.root)
         self.tabs.pack(fill="both", expand=True, padx=24)
         self.operation = ttk.Frame(self.tabs, padding=16)
@@ -446,9 +453,18 @@ class OperationsApp:
             self.stop()
             self.error(exc)
 
+    def refresh_cloud(self):
+        if self.cloud_future is None:
+            self.cloud_status.set("API: verificando conexão…")
+            self.cloud_future = self.cloud_executor.submit(check_cloud)
+
     def tick(self):
         if self.closed:
             return
+        if self.cloud_future is not None and self.cloud_future.done():
+            connected = self.cloud_future.result()
+            self.cloud_future = None
+            self.cloud_status.set("API: conectada | presença local" if connected else "API: indisponível | modo local")
         self.poll()
         if self.camera.opened:
             try:
@@ -489,6 +505,7 @@ class OperationsApp:
         try:
             self.stop()
         finally:
+            self.cloud_executor.shutdown(wait=False, cancel_futures=True)
             self.executor.shutdown(wait=True, cancel_futures=True)
             self.store.close()
             self.root.destroy()

@@ -1,0 +1,23 @@
+name: Integração de produção
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/check_production.py
+      - .github/workflows/integracao-producao.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ponta-a-ponta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m face_capture --check-mvp
+      - run: python -m scripts.check_production
