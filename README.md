@@ -62,6 +62,26 @@ O dlib pode precisar de CMake e compilador C++ (Visual Studio Build Tools no Win
 
 Os comandos antigos continuam disponíveis: `python codigo-LBPH.py` e `python codigo-face_recognition.py`. Ambos abrem o Studio com o método correspondente.
 
+## Pacote instalável e distribuição
+
+Para instalar a versão de demonstração em um ambiente Python:
+
+```bash
+python -m pip install .
+face-capture --headless-demo
+face-capture-studio
+```
+
+Para habilitar o método clássico, use `python -m pip install ".[classic]"`.
+O backend de embeddings permanece opcional (`".[deep]"`) e exige uma instalação própria.
+
+O workflow **Distribuição do Studio** gera wheel, código-fonte e um ZIP portátil
+Windows x64 com o executável, método clássico, modo simulado e avisos de terceiros.
+Após um build aprovado, os artefatos ficam disponíveis na aba Actions. Extraia todo
+o ZIP antes de abrir o executável. O pacote não é um instalador assinado e não
+inclui dlib. Não publique como versão comercial final antes de cumprir o
+[checklist de entrega](docs/validacao-comercial.md).
+
 ## Fluxo de uso
 
 1. Abra o modo de demonstração.
@@ -92,7 +112,7 @@ python -m unittest discover -s tests -v
 python -m compileall -q face_capture tests
 ```
 
-O workflow valida lógica e importações da configuração clássica. A instalação opcional do dlib, funcionamento gráfico e comportamento da webcam precisam de testes específicos em cada plataforma.
+Os workflows validam lógica, bibliotecas clássicas, GUI simulada em display virtual, instalação do wheel e execução de teste do pacote portátil. A instalação opcional do dlib e o comportamento da webcam física ainda exigem validação específica.
 
 ## Limites e privacidade
 
