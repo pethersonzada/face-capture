@@ -1,0 +1,4 @@
+-r requirements.txt
+# Opcional: pode exigir compilador C++ e CMake.
+face-recognition==1.3.0
+dlib==19.24.6

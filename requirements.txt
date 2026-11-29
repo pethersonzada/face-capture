@@ -1,4 +1,5 @@
-face-recognition>=1.3.0
-opencv-python>=4.8.0
-numpy>=1.24.0
-mediapipe>=0.10.0
+# Ambiente de referência: Python 3.10–3.12 (64 bits).
+# Uma única distribuição OpenCV; não instalar opencv-python junto.
+numpy==1.26.4
+opencv-contrib-python==4.10.0.84
+Pillow==11.3.0

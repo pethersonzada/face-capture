@@ -1,0 +1,30 @@
+# Dados biométricos de versões anteriores (nunca versionar)
+Projeto/
+face-detector/
+rostos_conhecidos/
+data/
+*.yml.bak
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.npy
+*.npz
+*.pkl
+*.pickle
+*.sqlite*
+# Python e ferramentas locais
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+.DS_Store
