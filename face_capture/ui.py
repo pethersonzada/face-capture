@@ -24,6 +24,7 @@ class App:
         self.future = None
         self.executor = ThreadPoolExecutor(max_workers=1)
         self.closed = False
+        self.discard_pending = False
         self.consent = tk.BooleanVar(value=False)
         self.status = tk.StringVar(value="Simulação disponível." if simulated else "Câmera desligada.")
         self.result = tk.StringVar(value="Nenhuma comparação realizada.")
@@ -111,6 +112,7 @@ class App:
             if self.future is None:
                 self.clear()
             else:
+                self.discard_pending = True
                 self.status.set("Autorização retirada. A sessão será descartada.")
         self.refresh()
 
@@ -173,7 +175,8 @@ class App:
         future, self.future = self.future, None
         try:
             result = future.result()
-            if not self.simulated and not self.consent.get():
+            if self.discard_pending or (not self.simulated and not self.consent.get()):
+                self.discard_pending = False
                 self.clear()
                 return
             if result is None:
@@ -184,7 +187,8 @@ class App:
                 self.result.set(f"{label} na demonstração\nDistância: {result.distance:.3f}")
                 self.status.set("Resultado experimental; não comprova identidade.")
         except Exception as exc:
-            if not self.simulated and not self.consent.get():
+            if self.discard_pending or (not self.simulated and not self.consent.get()):
+                self.discard_pending = False
                 self.clear()
             else:
                 self.result.set("Amostra não processada.")

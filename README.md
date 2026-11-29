@@ -1,106 +1,109 @@
-# Sistema de Reconhecimento Facial - Face Capture
+# Face Capture
 
-<div align="center">
+**Studio desktop de visão computacional e comparação facial local.**
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![OpenCV](https://img.shields.io/badge/OpenCV-4.x-red?style=for-the-badge&logo=opencv&logoColor=white)](https://opencv.org/)
-[![MediaPipe](https://img.shields.io/badge/MediaPipe-Google-orange?style=for-the-badge&logo=google&logoColor=white)](https://developers.google.com/mediapipe)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
-[![Status](https://img.shields.io/badge/Status-Otimizado_%26_Pronto-success?style=for-the-badge)]()
+Protótipo experimental em Python com dois métodos de visão, interface desktop e modo de simulação sem câmera. O fluxo trabalha com uma única referência voluntária por sessão, sem nomes, galeria de pessoas, banco biométrico ou transmissão de imagens.
 
-*Um ecossistema completo de visão computacional contendo duas abordagens técnicas (Deep Learning vs. Classificador Clássico) voltado para automação de chamadas, controle de presença e segurança.*
+## O que está disponível
 
-</div>
+- Interface desktop com estado da câmera, referência temporária e resultado da comparação.
+- Modo simulado, com amostras artificiais, para apresentações sem webcam ou dados pessoais.
+- Dois métodos opcionais: OpenCV LBPH e Face Recognition (dlib).
+- Validação de exatamente um rosto por amostra e tratamento de falhas.
+- Processamento local; nenhuma imagem, modelo ou embedding é gravado pela nova versão.
+- Testes automatizados sem hardware e workflow de integração contínua.
 
----
+## Executando
 
-## Sobre o Projeto
+Use Python 3.10 a 3.12 de 64 bits. Tkinter precisa estar instalado para a interface gráfica (no Linux, normalmente o pacote python3-tk). Crie um ambiente virtual:
 
-Este projeto foi idealizado originalmente para aplicação no **ambiente escolar**, com o propósito de substituir o método tradicional de chamada manual. A tecnologia permite o controle automatizado e preciso de presença de alunos, otimizando o fluxo de entrada e saída, reduzindo falhas humanas e fornecendo registros digitais em tempo real para maior segurança institucional.
+```bash
+python -m venv .venv
+```
 
-O repositório disponibiliza duas soluções técnicas distintas e otimizadas, blindadas contra erros comuns de execução (como falhas de dimensionamento, ausência de rostos nas fotos ou crashes de diretórios vazios).
+Ativação no Windows PowerShell:
 
----
+```powershell
+.venv\Scripts\Activate.ps1
+```
 
-## Abordagens Implementadas
+Ativação no Linux/macOS:
 
-### 1. Abordagem Moderna: `face_recognition` (Recomendada)
-Baseada em aprendizado profundo (*deep learning*), esta abordagem mapeia os traços faciais gerando vetores de características (*embeddings*) altamente precisos.
-* **Funcionalidades**:
-  * Detecção e reconhecimento robusto de rostos em tempo real.
-  * Cadastro interativo de novos usuários via webcam utilizando caixas de diálogo intuitivas (`Tkinter`).
-  * Validação prévia de quadros para evitar o salvamento de imagens corrompidas ou sem rostos.
-  * Alta tolerância a variações de iluminação e ângulos de rotação.
+```bash
+source .venv/bin/activate
+```
 
-### 2. Abordagem Clássica: OpenCV + MediaPipe + LBPH
-Abordagem tradicional baseada em histogramas de texturas locais.
-* **Funcionalidades**:
-  * Detecção de faces de alta performance através do **MediaPipe** (Google).
-  * Rotina automatizada para captura sequencial de 100 imagens de treino por usuário.
-  * Treinamento e salvamento de modelo descritivo utilizando o algoritmo **LBPH** (*Local Binary Patterns Histograms*).
-  * Classificação e identificação em tempo real via matrizes de cinza redimensionadas.
+### Demonstração sem biometria
 
----
+Não exige dependências de visão. A versão gráfica exige Tkinter.
 
-## Dependências (`requirements.txt`)
+```bash
+python -m face_capture
+python -m face_capture --headless-demo
+```
 
-Para facilitar a instalação de todas as bibliotecas necessárias de uma só vez, utilize o arquivo `requirements.txt` com o seguinte conteúdo:
+### Método clássico
+
+```bash
+python -m pip install -r requirements.txt
+python -m face_capture --engine lbph --camera 0
+```
+
+A implementação clássica usa o detector Haar fornecido pelo OpenCV e LBPH em memória. Não instale opencv-python junto de opencv-contrib-python.
+
+### Método de embeddings
+
+```bash
+python -m pip install -r requirements-deep.txt
+python -m face_capture --engine deep --camera 0
+```
+
+O dlib pode precisar de CMake e compilador C++ (Visual Studio Build Tools no Windows). O ambiente de referência tem versões explícitas das dependências diretas; a matriz de compatibilidade completa ainda precisa ser validada.
+
+Os comandos antigos continuam disponíveis: `python codigo-LBPH.py` e `python codigo-face_recognition.py`. Ambos abrem o Studio com o método correspondente.
+
+## Fluxo de uso
+
+1. Abra o modo de demonstração.
+2. Para usar a câmera, selecione um método real e autorize explicitamente o teste do próprio rosto.
+3. Ligue a câmera, mantenha apenas um rosto no quadro e crie uma referência.
+4. Compare outra amostra. A distância é apresentada como resultado experimental.
+5. Limpe a sessão para descartar a referência ou feche a aplicação.
+
+## Arquitetura
 
 ```text
-face-recognition>=1.3.0
-opencv-python>=4.8.0
-numpy>=1.24.0
-mediapipe>=0.10.0
+face_capture/
+  __main__.py   # CLI, seleção do método e verificação de dependências
+  camera.py     # acesso e ciclo de vida da câmera
+  engines.py    # adaptadores de visão e simulação
+  session.py    # regras de sessão, estado e comparação
+  ui.py         # interface Tkinter
+tests/          # testes unitários com dados artificiais
+.github/workflows/
 ```
----
 
-## Como Usar
+As regras de sessão não dependem de bibliotecas nativas. A interface e a câmera são separadas dos adaptadores, permitindo testar comportamento e evoluir componentes isoladamente. O processamento de amostras é executado em uma única thread de trabalho; não há serviço remoto, multiusuário ou infraestrutura distribuída.
 
-### 1. Instalação das Dependências
-
-Clone o repositório e instale as dependências executando o comando abaixo:
+## Validação
 
 ```bash
-pip install -r requirements.txt
+python -m unittest discover -s tests -v
+python -m compileall -q face_capture tests
 ```
 
-> **Nota:** O pacote `face-recognition` depende da biblioteca `dlib`. No sistema operacional Windows, pode ser necessário instalar previamente o **Visual Studio Build Tools**.
+O workflow valida lógica e importações da configuração clássica. A instalação opcional do dlib, funcionamento gráfico e comportamento da webcam precisam de testes específicos em cada plataforma.
 
----
+## Limites e privacidade
 
-### 2. Execução do Projeto
+- O resultado é distância, não porcentagem de confiança, prova de identidade ou decisão de acesso.
+- Os parâmetros 0,55 e 70 são herdados da versão anterior e não foram validados para uso operacional. Os valores entre os métodos não são comparáveis.
+- A simulação verifica o fluxo de software, não a precisão biométrica.
+- Não há detecção de ataques com fotografias, avaliação independente de desempenho, autenticação, auditoria de segurança ou certificação de conformidade.
+- Não use para controle automatizado de presença, vigilância ou acesso, especialmente de crianças e adolescentes. Qualquer piloto institucional exige análise jurídica, técnica e de privacidade, alternativa não biométrica e revisão humana.
+- A versão não importa dados antigos automaticamente. Se existirem diretórios Projeto/ ou face-detector/ de versões anteriores, remova-os com segurança quando não forem mais necessários. O .gitignore não apaga dados já publicados.
+- A limpeza de sessão remove referências mantidas pela aplicação; não garante apagamento físico de RAM, swap ou dumps do sistema operacional.
 
-Escolha uma das abordagens disponíveis para rodar o sistema:
+## Licença
 
-#### **Opção A: Abordagem Moderna (`face_recognition.py`)**
-
-```bash
-python codigo-face_recognition.py
-```
-* **Como utilizar:** Responda ao diálogo gráfico exibido na tela, pressione a tecla `s` para capturar a imagem do rosto e insira o nome correspondente. O sistema realizará o reconhecimento em tempo real.
-* **Sair:** Pressione a tecla `q`.
-
-#### **Opção B: Abordagem Clássica (`LBPH + MediaPipe`)**
-
-```bash
-python codigo-LBPH.py
-```
-* **Como utilizar:** Siga os passos indicados no terminal para cadastrar novas pessoas e efetuar o treinamento do modelo.
-* **Sair:** Pressione a tecla `Esc`.
-
----
-
-## Comparativo: LBPH vs. Face Recognition
-
-| Critério | LBPH (Clássica) | Face Recognition (Moderna) |
-| :--- | :--- | :--- |
-| **Precisão** | Baixa/Média *(sensível a sombras e ruídos no ambiente)*. | Alta *(baseada em redes neurais profundas)*. |
-| **Ambiente** | Exige iluminação e ambiente controlados. | Tolera variações de iluminação e ângulos. |
-| **Erros** | Maior risco de falso positivo *(pode classificar sombras como rostos)*. | Menor taxa de erro *(utiliza cálculo de distância métrica)*. |
-
----
-
-## Notas Finais
-
-* **Recomendação:** Dê preferência ao uso do script `face_recognition.py` devido à maior estabilidade e precisão em cenários reais do dia a dia.
-* **Código Educacional:** Sinta-se totalmente livre para modificar, evoluir e adaptar este projeto. Todos os scripts estão comentados linha a linha para facilitar o seu aprendizado e estudo.
+MIT. Consulte [LICENSE](LICENSE). Dependências e modelos de terceiros têm licenças próprias que precisam ser revisadas antes de distribuição comercial.
