@@ -1,133 +1,107 @@
-# Face Capture
+# Face Capture Studio
 
-**Studio desktop de visão computacional e comparação facial local.**
+**Central desktop de presença local • v0.3.0**
 
-Protótipo experimental em Python com dois métodos de visão, interface desktop e modo de simulação sem câmera. O fluxo trabalha com uma única referência voluntária por sessão, sem nomes, galeria de pessoas, banco biométrico ou transmissão de imagens.
+Aplicação experimental para terminal supervisionado, com cadastro administrativo, registro manual, comparação facial de adultos voluntários e relatórios locais. Não é um sistema certificado de identidade, segurança ou controle de portas.
 
-## O que está disponível
+## Funcionalidades
 
-- Interface desktop com estado da câmera, referência temporária e resultado da comparação.
-- Modo simulado, com amostras artificiais, para apresentações sem webcam ou dados pessoais.
-- Dois métodos opcionais: OpenCV LBPH e Face Recognition (dlib).
-- Validação de exatamente um rosto por amostra e tratamento de falhas.
-- Processamento local; nenhuma imagem, modelo ou embedding é gravado pela nova versão.
-- Testes automatizados sem hardware e workflow de integração contínua.
+- Cadastro de nome, matrícula única, função ou turma; busca, ativação, desativação e exclusão.
+- Cadastro facial opcional de 3 a 8 amostras distintas, capturadas pela webcam ou importadas de arquivos JPG/PNG. Rejeita quadros sem rosto, com múltiplos rostos ou qualidade insuficiente.
+- Descritores versionados no SQLite; a aplicação não copia nem salva fotografias.
+- Operação contínua com um rosto por quadro e registro de presença por correspondência experimental; resultado sem equivalência a porcentagem de confiança.
+- Alternativa de registro manual por matrícula, disponível sem biometria.
+- Intervalo entre registros configurável (60 segundos por padrão), inclusive após reiniciar o programa.
+- Relatórios com filtros por período e matrícula; exportação CSV UTF-8 e Excel XLSX.
+- Aviso inicial, autorização individual, revogação de biometria e exclusão de cadastro e histórico.
+- Demonstração sem câmera preservada.
 
-## Executando
+## Windows x64
 
-Use Python 3.11 a 3.12 de 64 bits. Tkinter precisa estar instalado para a interface gráfica (no Linux, normalmente o pacote python3-tk). Crie um ambiente virtual:
+Na aba **Actions**, abra uma execução aprovada do workflow **Distribuição do Studio** e baixe o artefato `face-capture-studio-0.3.0-windows-x64`. Extraia o ZIP externo e depois `FaceCaptureStudio-0.3.0-Windows-x64.zip`. Mantenha a pasta completa e abra `FaceCaptureStudio.exe`. Verifique o SHA-256 do ZIP com `Get-FileHash`.
+
+O executável inclui o método clássico LBPH; o backend opcional de embeddings dlib exige instalação Python separada e não está incluído. O executável é portátil, não assinado e não possui certificação comercial.
+
+## Instalação Python
+
+Python 3.11 ou 3.12 de 64 bits, Tkinter (no Linux, normalmente python3-tk), ambiente virtual:
 
 ```bash
 python -m venv .venv
-```
-
-Ativação no Windows PowerShell:
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-Ativação no Linux/macOS:
-
-```bash
-source .venv/bin/activate
-```
-
-### Demonstração sem biometria
-
-Não exige dependências de visão. A versão gráfica exige Tkinter.
-
-```bash
-python -m face_capture
-python -m face_capture --headless-demo
-```
-
-### Método clássico
-
-```bash
-python -m pip install -r requirements.txt
-python -m face_capture --engine lbph --camera 0
-```
-
-A implementação clássica usa o detector Haar fornecido pelo OpenCV e LBPH em memória. Não instale opencv-python junto de opencv-contrib-python.
-
-### Método de embeddings
-
-```bash
-python -m pip install -r requirements-deep.txt
-python -m face_capture --engine deep --camera 0
-```
-
-O dlib pode precisar de CMake e compilador C++ (Visual Studio Build Tools no Windows). O ambiente de referência tem versões explícitas das dependências diretas; a matriz de compatibilidade completa ainda precisa ser validada.
-
-Os comandos antigos continuam disponíveis: `python codigo-LBPH.py` e `python codigo-face_recognition.py`. Ambos abrem o Studio com o método correspondente.
-
-## Pacote instalável e distribuição
-
-Para instalar a versão de demonstração em um ambiente Python:
-
-```bash
-python -m pip install .
-face-capture --headless-demo
+# Ative o ambiente conforme seu sistema operacional.
+python -m pip install ".[classic]"
 face-capture-studio
 ```
 
-Para habilitar o método clássico, use `python -m pip install ".[classic]"`.
-O backend de embeddings permanece opcional (`".[deep]"`) e exige uma instalação própria.
+Ou use diretamente:
 
-O workflow **Distribuição do Studio** gera wheel, código-fonte e um ZIP portátil
-Windows x64 com o executável, método clássico, modo simulado e avisos de terceiros.
-Após um build aprovado, os artefatos ficam disponíveis na aba Actions. Extraia todo
-o ZIP antes de abrir o executável. O executável inclui o comando `--check-runtime` para verificar as bibliotecas clássicas sem câmera. O pacote não é um instalador assinado e não
-inclui dlib. Não publique como versão comercial final antes de cumprir o
-[checklist de entrega](docs/validacao-comercial.md).
+```bash
+python -m pip install -r requirements.txt
+python -m face_capture --operations --engine lbph
+python -m face_capture --headless-demo
+python -m face_capture --check-runtime
+python -m face_capture --check-mvp
+```
 
-## Fluxo de uso
+Método opcional de embeddings:
 
-1. Abra o modo de demonstração.
-2. Para usar a câmera, selecione um método real e autorize explicitamente o teste do próprio rosto.
-3. Ligue a câmera, mantenha apenas um rosto no quadro e crie uma referência.
-4. Compare outra amostra. A distância é apresentada como resultado experimental.
-5. Limpe a sessão para descartar a referência ou feche a aplicação.
+```bash
+python -m pip install -r requirements-deep.txt
+python -m face_capture --operations --engine deep
+```
 
-## Arquitetura
+O dlib pode exigir CMake e compilador C++. Esse backend não foi validado no pipeline Windows. Os descritores dos dois métodos são incompatíveis; ao mudar o método, recadastre a biometria com autorização. Os atalhos antigos continuam abrindo a demonstração temporária.
+
+## Operação
+
+1. Abra a central e leia o aviso de uso. Cadastre a pessoa na aba Pessoas.
+2. Para usar biometria, selecione uma pessoa adulta que tenha autorizado explicitamente, inicie a captura ou importe fotos próprias e salve pelo menos três amostras diferentes.
+3. Na aba Operação, confirme supervisão e participantes autorizados, configure o intervalo e ligue a câmera. Mantenha somente um participante no quadro.
+4. O resultado experimental é registrado localmente se aceito pelo método e se não houver registro recente. O operador deve revisar erros e usar o registro manual quando necessário.
+5. Na aba Relatórios, filtre período e matrícula e exporte CSV ou XLSX. O filtro usa o horário local do computador; os registros são armazenados como segundos UTC.
+6. Desative uma pessoa para interromper registros; revogue biometria para excluir descritores mantendo presença anterior; exclua a pessoa para remover também seu histórico.
+
+## Armazenamento e arquitetura
+
+O diretório é criado automaticamente, independentemente da localização do executável:
+
+- Windows: `%LOCALAPPDATA%\FaceCaptureStudio\presenca.sqlite3`
+- Linux: `${XDG_DATA_HOME:-~/.local/share}/FaceCaptureStudio/presenca.sqlite3`
+- macOS: `~/Library/Application Support/FaceCaptureStudio/presenca.sqlite3`
+
+Banco com chaves estrangeiras, índices, transações, consultas parametrizadas e `secure_delete`. Descritores ficam em BLOBs, sem uma pasta de fotos. A aplicação não transmite dados pela rede. O banco não tem criptografia própria: restrinja o acesso à conta do sistema e use criptografia de disco adequada. Backups, arquivos exportados e fotos de origem não são apagados pelo aplicativo.
 
 ```text
 face_capture/
-  __main__.py   # CLI, seleção do método e verificação de dependências
-  camera.py     # acesso e ciclo de vida da câmera
-  engines.py    # adaptadores de visão e simulação
-  session.py    # regras de sessão, estado e comparação
-  ui.py         # interface Tkinter
-tests/          # testes unitários com dados artificiais
-.github/workflows/
+  storage.py       SQLite, cadastros e cooldown transacional
+  biometrics.py    descritores e índice local em memória
+  reports.py       exportação CSV e XLSX
+  operations.py    interface administrativa e fluxo de operação
+  camera.py        ciclo de vida da webcam
+  session.py       demonstração temporária
+  engines.py       adaptadores da demonstração
+  selfcheck.py     teste integrado com dados artificiais
+tests/             testes unitários e de interface
+.github/workflows/ validação, auditoria e empacotamento
 ```
 
-As regras de sessão não dependem de bibliotecas nativas. A interface e a câmera são separadas dos adaptadores, permitindo testar comportamento e evoluir componentes isoladamente. O processamento de amostras é executado em uma única thread de trabalho; não há serviço remoto, multiusuário ou infraestrutura distribuída.
+O MVP é de estação única, com processamento serial em thread de trabalho e comparação em memória proporcional ao número de amostras. Não possui servidor, autenticação administrativa própria, sincronização, suporte multiunidade ou garantia de capacidade em grande escala.
 
-## Validação
+## Testes e distribuição
 
 ```bash
 python -m unittest discover -s tests -v
-python -m compileall -q face_capture tests
+python -m face_capture --check-mvp
 ```
 
-Os workflows validam lógica, bibliotecas clássicas, GUI simulada em display virtual, instalação do wheel e execução de teste do pacote portátil. A instalação opcional do dlib e o comportamento da webcam física ainda exigem validação específica.
+O CI executa testes Windows/Linux, testes em display virtual e OpenCV com dados artificiais, instalação do wheel, execução do pacote portátil e auditoria de dependências. Aprovação desses testes não mede precisão facial, segurança de bibliotecas nativas ou funcionamento em uma webcam real.
 
-## Segurança de dependências
+## Privacidade e limites
 
-A distribuição executa `pip-audit` nas dependências clássicas e publica o relatório. O resultado verifica avisos conhecidos de pacotes Python; não é auditoria das bibliotecas nativas, modelos ou aplicação. Distribuição comercial permanece condicionada a revisão humana e correção de alertas relevantes.
+A autorização individual é registrada com a versão do aviso. A opção manual deve estar disponível sem prejuízo à pessoa. Não use para vigilância, reconhecimento de transeuntes, menores ou autorização automática de portas. A qualidade de imagem e os limiares biométricos são heurísticas experimentais, sem calibração independente; não representam probabilidade nem impedem ataques por fotografia. Resultados de presença exigem supervisão e correção humana.
 
-## Limites e privacidade
-
-- O resultado é distância, não porcentagem de confiança, prova de identidade ou decisão de acesso.
-- Os parâmetros 0,55 e 70 são herdados da versão anterior e não foram validados para uso operacional. Os valores entre os métodos não são comparáveis.
-- A simulação verifica o fluxo de software, não a precisão biométrica.
-- Não há detecção de ataques com fotografias, avaliação independente de desempenho, autenticação, auditoria de segurança ou certificação de conformidade.
-- Não use para controle automatizado de presença, vigilância ou acesso, especialmente de crianças e adolescentes. Qualquer piloto institucional exige análise jurídica, técnica e de privacidade, alternativa não biométrica e revisão humana.
-- A versão não importa dados antigos automaticamente. Se existirem diretórios Projeto/ ou face-detector/ de versões anteriores, remova-os com segurança quando não forem mais necessários. O .gitignore não apaga dados já publicados.
-- A limpeza de sessão remove referências mantidas pela aplicação; não garante apagamento físico de RAM, swap ou dumps do sistema operacional.
+O aviso e a revogação são controles técnicos iniciais, não certificação de conformidade com LGPD. Antes de implantação, o responsável deve avaliar finalidade, base legal, necessidade, retenção, direitos do titular, segurança, auditoria e alternativa não biométrica. Consulte o [checklist comercial](docs/validacao-comercial.md).
 
 ## Licença
 
-MIT. Consulte [LICENSE](LICENSE). Dependências e modelos de terceiros têm licenças próprias que precisam ser revisadas antes de distribuição comercial.
+MIT, conforme [LICENSE](LICENSE). Dependências e modelos de terceiros têm licenças próprias. A distribuição exige revisão de avisos e componentes nativos.
