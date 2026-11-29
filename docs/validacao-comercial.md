@@ -11,6 +11,7 @@ biométricos e sem decisões automáticas de presença, identidade ou acesso.
 - [ ] Construção e instalação do wheel em ambiente limpo.
 - [ ] Construção e execução de teste do pacote portátil Windows.
 - [ ] Inventário de versões e avisos de terceiros.
+- [ ] Auditoria de vulnerabilidades de pacotes Python; revisão separada de bibliotecas nativas.
 
 ## Aceite em equipamento real
 

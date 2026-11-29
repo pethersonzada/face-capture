@@ -88,3 +88,20 @@ jobs:
             FaceCaptureStudio-Windows-x64.zip
             SHA256SUMS.txt
           if-no-files-found: error
+
+  auditoria-dependencias:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pip-audit==2.10.1
+      - name: Auditar dependências de execução clássicas
+        run: python -m pip_audit --strict -r requirements.txt --format json --output auditoria.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: auditoria-dependencias
+          path: auditoria.json
+          if-no-files-found: warn

@@ -7,13 +7,13 @@ name = "face-capture-studio"
 version = "0.2.0"
 description = "Studio local de demonstração de visão computacional"
 readme = "README.md"
-requires-python = ">=3.10,<3.13"
+requires-python = ">=3.11,<3.13"
 license = {file = "LICENSE"}
 dependencies = []
 
 [project.optional-dependencies]
-classic = ["numpy==1.26.4", "opencv-contrib-python==4.10.0.84", "Pillow==11.3.0"]
-deep = ["numpy==1.26.4", "opencv-contrib-python==4.10.0.84", "Pillow==11.3.0", "face-recognition==1.3.0", "dlib==19.24.6"]
+classic = ["numpy==2.4.6", "opencv-contrib-python==4.14.0.94", "Pillow==13.0.0"]
+deep = ["numpy==2.4.6", "opencv-contrib-python==4.14.0.94", "Pillow==13.0.0", "face-recognition==1.3.0", "dlib==19.24.6"]
 
 [project.scripts]
 face-capture = "face_capture.__main__:main"

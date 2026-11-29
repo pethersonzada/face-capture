@@ -15,7 +15,7 @@ Protótipo experimental em Python com dois métodos de visão, interface desktop
 
 ## Executando
 
-Use Python 3.10 a 3.12 de 64 bits. Tkinter precisa estar instalado para a interface gráfica (no Linux, normalmente o pacote python3-tk). Crie um ambiente virtual:
+Use Python 3.11 a 3.12 de 64 bits. Tkinter precisa estar instalado para a interface gráfica (no Linux, normalmente o pacote python3-tk). Crie um ambiente virtual:
 
 ```bash
 python -m venv .venv
@@ -113,6 +113,10 @@ python -m compileall -q face_capture tests
 ```
 
 Os workflows validam lógica, bibliotecas clássicas, GUI simulada em display virtual, instalação do wheel e execução de teste do pacote portátil. A instalação opcional do dlib e o comportamento da webcam física ainda exigem validação específica.
+
+## Segurança de dependências
+
+A distribuição executa `pip-audit` nas dependências clássicas e publica o relatório. O resultado verifica avisos conhecidos de pacotes Python; não é auditoria das bibliotecas nativas, modelos ou aplicação. Distribuição comercial permanece condicionada a revisão humana e correção de alertas relevantes.
 
 ## Limites e privacidade
 

@@ -1,5 +1,5 @@
-# Ambiente de referência: Python 3.10–3.12 (64 bits).
+# Ambiente de referência: Python 3.11–3.12 (64 bits).
 # Uma única distribuição OpenCV; não instalar opencv-python junto.
-numpy==1.26.4
-opencv-contrib-python==4.10.0.84
-Pillow==11.3.0
+numpy==2.4.6
+opencv-contrib-python==4.14.0.94
+Pillow==13.0.0
