@@ -22,6 +22,16 @@ def main():
         browser = playwright.chromium.launch()
         page = browser.new_page()
         page.goto(SITE, wait_until="networkidle", timeout=90000)
+        assert page.title() == "Face Recognition | Presença com clareza"
+        assert page.locator('meta[property="og:title"]').get_attribute("content") == page.title()
+        og = page.locator('meta[property="og:image"]').get_attribute("content")
+        assert og and og.startswith(SITE)
+        assert page.request.get(og).ok
+        for asset in ("/brand.svg", "/favicon.ico", "/apple-touch-icon.png"):
+            assert page.request.get(SITE + asset).ok, asset
+        assert page.locator(".brand-mark").count() == 2
+        assert page.locator(".brand-mark").first.evaluate("(img) => img.complete && img.naturalWidth > 0")
+        print("Marca, favicon, Apple touch icon e Open Graph verificados.")
         page.locator("#contact input[name=name]").fill("TESTE AUTOMATIZADO")
         page.locator("#contact input[name=email]").fill(email)
         page.locator("#contact input[name=organization]").fill("Organização fictícia")

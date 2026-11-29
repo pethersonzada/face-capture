@@ -10,7 +10,7 @@ def check_cloud(timeout: float = 5.0) -> bool:
     if os.environ.get("FACE_RECOGNITION_OFFLINE", "").lower() in {"1", "true", "yes"}:
         return False
     try:
-        request = Request(API_URL + "/health", headers={"Accept": "application/json", "User-Agent": "FaceRecognitionStudio/0.3.1"})
+        request = Request(API_URL + "/health", headers={"Accept": "application/json", "User-Agent": "FaceRecognitionStudio/0.3.2"})
         with urlopen(request, timeout=timeout) as response:
             if response.status != 200 or response.geturl() != API_URL + "/health":
                 return False

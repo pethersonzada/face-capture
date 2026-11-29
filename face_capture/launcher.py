@@ -2,6 +2,7 @@
 import sys
 
 from .__main__ import main
+from .brand import install_brand, mark, about
 
 
 def launch() -> int:
@@ -13,9 +14,11 @@ def launch() -> int:
 
     root = tk.Tk()
     root.title("Face Recognition Studio")
-    root.geometry("580x390")
+    root.geometry("580x490")
     root.resizable(False, False)
     root.configure(bg="#101827")
+    install_brand(root)
+    mark(root, root).pack(anchor="w", padx=28, pady=(12, 0))
     choice = None
 
     def select(value):
@@ -32,8 +35,9 @@ def launch() -> int:
     ttk.Button(root, text="Abrir central de presença", command=lambda: select("operations")).pack(fill="x", padx=28, pady=5, ipady=6)
     ttk.Button(root, text="Simulação sem câmera", command=lambda: select("demo")).pack(fill="x", padx=28, pady=5, ipady=6)
     ttk.Button(root, text="Comparação clássica (câmera)", command=lambda: select("lbph")).pack(fill="x", padx=28, pady=5, ipady=6)
-    tk.Label(root, text="Versão 0.3.1 • terminal supervisionado e uso local",
+    tk.Label(root, text="Versão 0.3.2 • terminal supervisionado e uso local",
              bg="#101827", fg="#afbdd0", font=("Arial", 10)).pack(anchor="w", padx=28, pady=(16, 0))
+    ttk.Button(root, text="Sobre o Face Recognition", command=lambda: about(root)).pack(anchor="w", padx=28, pady=8)
     root.mainloop()
     if choice is None:
         return 0

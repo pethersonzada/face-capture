@@ -4,6 +4,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from .camera import Camera
+from .brand import install_brand, mark, about
 from .session import Session
 
 BG = "#101827"
@@ -29,8 +30,9 @@ class App:
         self.status = tk.StringVar(value="Simulação disponível." if simulated else "Câmera desligada.")
         self.result = tk.StringVar(value="Nenhuma comparação realizada.")
         self.metrics = tk.StringVar(value="")
-        root.title("Face Capture | Studio")
+        root.title("Face Recognition | Studio")
         root.configure(bg=BG)
+        install_brand(root)
         root.geometry("1000x690")
         root.minsize(800, 610)
         root.protocol("WM_DELETE_WINDOW", self.close)
@@ -49,7 +51,9 @@ class App:
 
         header = tk.Frame(self.root, bg=BG)
         header.pack(fill="x", padx=28, pady=(24, 16))
-        tk.Label(header, text="FACE CAPTURE", bg=BG, fg="#8fb7ff",
+        mark(header, self.root, BG).pack(side="left", padx=(0, 14))
+        ttk.Button(header, text="Sobre", command=lambda: about(self.root)).pack(side="right")
+        tk.Label(header, text="FACE RECOGNITION", bg=BG, fg="#8fb7ff",
                  font=("Arial", 11, "bold")).pack(anchor="w")
         tk.Label(header, text="Studio de demonstração", bg=BG, fg=INK,
                  font=("Arial", 25, "bold")).pack(anchor="w", pady=4)

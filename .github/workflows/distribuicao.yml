@@ -62,6 +62,7 @@ jobs:
         run: >
           python -m PyInstaller --noconfirm --clean --onedir
           --name FaceCaptureStudio --paths .
+          --icon face_capture/assets/brand.ico --collect-data face_capture
           --hidden-import cv2 --hidden-import PIL.ImageTk
           --collect-data cv2
           --exclude-module dlib --exclude-module face_recognition
@@ -75,20 +76,22 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & .\dist\FaceCaptureStudio\FaceCaptureStudio.exe --check-mvp
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/check_windows_icon.py dist/FaceCaptureStudio/FaceCaptureStudio.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python scripts/collect_notices.py dist/FaceCaptureStudio/avisos-terceiros
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item LICENSE dist/FaceCaptureStudio/LICENSE.txt
           Copy-Item README.md dist/FaceCaptureStudio/LEIA-ME.md
           Copy-Item docs/validacao-comercial.md dist/FaceCaptureStudio/CHECKLIST.md
           python -m pip inspect | Out-File -Encoding utf8 dist/FaceCaptureStudio/inventario-build.json
-          Compress-Archive -Path dist/FaceCaptureStudio -DestinationPath FaceCaptureStudio-0.3.1-Windows-x64.zip
-          $hash = (Get-FileHash FaceCaptureStudio-0.3.1-Windows-x64.zip -Algorithm SHA256).Hash.ToLower()
-          "$hash  FaceCaptureStudio-0.3.1-Windows-x64.zip" | Out-File -Encoding ascii SHA256SUMS.txt
+          Compress-Archive -Path dist/FaceCaptureStudio -DestinationPath FaceCaptureStudio-0.3.2-Windows-x64.zip
+          $hash = (Get-FileHash FaceCaptureStudio-0.3.2-Windows-x64.zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  FaceCaptureStudio-0.3.2-Windows-x64.zip" | Out-File -Encoding ascii SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: face-capture-studio-0.3.1-windows-x64
+          name: face-capture-studio-0.3.2-windows-x64
           path: |
-            FaceCaptureStudio-0.3.1-Windows-x64.zip
+            FaceCaptureStudio-0.3.2-Windows-x64.zip
             SHA256SUMS.txt
           if-no-files-found: error
 

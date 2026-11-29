@@ -1,6 +1,6 @@
 # Face Recognition Studio
 
-**Central desktop de presença local • v0.3.1**
+**Central desktop de presença local • v0.3.2**
 
 Aplicação experimental para terminal supervisionado, com cadastro administrativo, registro manual, comparação facial de adultos voluntários e relatórios locais. Não é um sistema certificado de identidade, segurança ou controle de portas.
 
@@ -18,7 +18,7 @@ Aplicação experimental para terminal supervisionado, com cadastro administrati
 
 ## Windows x64
 
-Na aba **Actions**, abra uma execução aprovada do workflow **Distribuição do Studio** e baixe o artefato `face-capture-studio-0.3.1-windows-x64`. Extraia o ZIP externo e depois `FaceCaptureStudio-0.3.1-Windows-x64.zip`. Mantenha a pasta completa e abra `FaceCaptureStudio.exe`. Verifique o SHA-256 do ZIP com `Get-FileHash`.
+Na aba **Actions**, abra uma execução aprovada do workflow **Distribuição do Studio** e baixe o artefato `face-capture-studio-0.3.2-windows-x64`. Extraia o ZIP externo e depois `FaceCaptureStudio-0.3.2-Windows-x64.zip`. Mantenha a pasta completa e abra `FaceCaptureStudio.exe`. Verifique o SHA-256 do ZIP com `Get-FileHash`.
 
 O executável inclui o método clássico LBPH; o backend opcional de embeddings dlib exige instalação Python separada e não está incluído. O executável é portátil, não assinado e não possui certificação comercial.
 
@@ -113,3 +113,5 @@ O aviso e a revogação são controles técnicos iniciais, não certificação d
 ## Licença
 
 MIT, conforme [LICENSE](LICENSE). Dependências e modelos de terceiros têm licenças próprias. A distribuição exige revisão de avisos e componentes nativos.
+
+Marca oficial: `face_capture/assets/brand.svg`. A interface usa PNG derivado; o executável inclui ICO de 256, 64, 32 e 16 px. O CI inspeciona o recurso PE do executável.

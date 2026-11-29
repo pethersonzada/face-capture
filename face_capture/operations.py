@@ -7,6 +7,7 @@ from tkinter import filedialog, messagebox, ttk
 
 from .biometrics import DescriptorEngine, Gallery
 from .camera import Camera
+from .brand import install_brand, mark, about
 from .cloud import check_cloud
 from .reports import export_csv, export_xlsx
 from .session import CaptureError
@@ -63,10 +64,11 @@ class OperationsApp:
         self.end_date = tk.StringVar(value=date.today().isoformat())
         self.filter_code = tk.StringVar()
         self.sample_count = tk.StringVar(value="0 amostras")
-        root.title("Face Recognition Studio 0.3.1 | Presença")
+        root.title("Face Recognition Studio 0.3.2 | Presença")
         root.geometry("1170x780")
         root.minsize(960, 690)
         root.configure(bg="#101827")
+        install_brand(root)
         root.protocol("WM_DELETE_WINDOW", self.close)
         self.build()
         self.refresh_people()
@@ -82,6 +84,7 @@ class OperationsApp:
         style.configure("TNotebook.Tab", padding=(16, 9))
         header = tk.Frame(self.root, bg="#101827")
         header.pack(fill="x", padx=24, pady=18)
+        mark(header, self.root).pack(side="left", padx=(0, 14))
         tk.Label(header, text="FACE RECOGNITION  /  STUDIO", bg="#101827", fg="#8fb7ff",
                  font=("Arial", 11, "bold")).pack(anchor="w")
         tk.Label(header, text="Central de presença", bg="#101827", fg="#f0f4fb",
@@ -90,6 +93,7 @@ class OperationsApp:
                  bg="#101827", fg="#afbdd0").pack(anchor="w", pady=(5, 0))
         tk.Label(header, textvariable=self.cloud_status, bg="#101827", fg="#afbdd0").pack(anchor="w", pady=(5, 0))
         ttk.Button(header, text="Verificar conexão", command=self.refresh_cloud).pack(anchor="e")
+        ttk.Button(header, text="Sobre", command=lambda: about(self.root)).pack(anchor="e")
         self.tabs = ttk.Notebook(self.root)
         self.tabs.pack(fill="both", expand=True, padx=24)
         self.operation = ttk.Frame(self.tabs, padding=16)

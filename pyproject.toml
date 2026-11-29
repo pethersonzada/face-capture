@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "face-capture-studio"
-version = "0.3.1"
+version = "0.3.2"
 description = "Central local de presença e demonstração de visão computacional"
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
@@ -24,3 +24,6 @@ face-capture-studio = "face_capture.launcher:launch"
 [tool.setuptools.packages.find]
 include = ["face_capture*"]
 exclude = ["tests*"]
+
+[tool.setuptools.package-data]
+face_capture = ["assets/*.svg", "assets/*.png", "assets/*.ico"]
