@@ -28,3 +28,7 @@ build/
 dist/
 *.egg-info/
 .DS_Store
+# Relatórios locais podem conter dados pessoais
+*.csv
+*.xlsx
+*.xls
