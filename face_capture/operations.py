@@ -175,8 +175,21 @@ class OperationsApp:
         for label, action in (("Ativar/desativar", self.toggle_person), ("Revogar biometria", self.revoke),
                               ("Excluir pessoa", self.delete)):
             ttk.Button(actions, text=label, command=action).pack(side="left", padx=(0, 4))
-        right = ttk.Frame(self.people_tab, width=340)
-        right.pack(side="right", fill="y")
+        # A narrow/short window must keep every enrollment action reachable.
+        side = ttk.Frame(self.people_tab)
+        side.pack(side="right", fill="y")
+        self.people_canvas = tk.Canvas(side, width=340, highlightthickness=0, bg="#fffaf0",
+                                       takefocus=False, borderwidth=0)
+        scroll = ttk.Scrollbar(side, orient="vertical", command=self.people_canvas.yview)
+        self.people_canvas.configure(yscrollcommand=scroll.set)
+        scroll.pack(side="right", fill="y")
+        self.people_canvas.pack(side="left", fill="both", expand=True)
+        right = ttk.Frame(self.people_canvas, padding=(0, 0, 5, 0))
+        window = self.people_canvas.create_window((0, 0), window=right, anchor="nw")
+        right.bind("<Configure>", lambda _event: self.people_canvas.configure(
+            scrollregion=self.people_canvas.bbox("all")))
+        self.people_canvas.bind("<Configure>", lambda event: self.people_canvas.itemconfigure(
+            window, width=event.width))
         ttk.Label(right, text="Novo cadastro", font=("Arial", 15, "bold")).pack(anchor="w")
         self.field(right, "Matrícula / ID", self.code)
         self.field(right, "Nome", self.name)
@@ -186,16 +199,51 @@ class OperationsApp:
         ttk.Label(right, text="Biometria da pessoa selecionada", font=("Arial", 12, "bold")).pack(anchor="w")
         ttk.Checkbutton(right, text="Adulto autorizou este cadastro específico",
                         variable=self.consent, command=self.consent_changed).pack(anchor="w")
-        self.enroll_preview = tk.Label(right, text="Câmera desligada", bg="#e5e9dd", fg="#536158", height=5)
-        self.enroll_preview.pack(fill="both", expand=True, pady=5)
+        self.enroll_preview = tk.Label(right, text="Câmera desligada", bg="#e5e9dd", fg="#536158", height=4)
+        self.enroll_preview.pack(fill="x", pady=5)
         ttk.Label(right, textvariable=self.sample_count).pack(anchor="w")
         ttk.Label(right, textvariable=self.quality, wraplength=310).pack(anchor="w")
-        for label, command in (("Iniciar captura", self.start_enrollment),
+        buttons = ttk.Frame(right)
+        buttons.pack(fill="x", pady=(4, 0))
+        buttons.columnconfigure(0, weight=1)
+        buttons.columnconfigure(1, weight=1)
+        for index, (label, command) in enumerate((("Iniciar captura", self.start_enrollment),
                                ("Capturar amostra", self.capture_sample),
                                ("Importar foto", self.upload),
                                ("Salvar biometria", self.save_enrollment),
-                               ("Cancelar captura", self.stop)):
-            ttk.Button(right, text=label, command=command).pack(fill="x", pady=2)
+                               ("Cancelar captura", self.stop))):
+            button = ttk.Button(buttons, text=label, command=command,
+                                style="Accent.TButton" if label == "Salvar biometria" else "TButton")
+            button.grid(row=index // 2, column=index % 2, sticky="ew", padx=2, pady=2)
+            if label == "Cancelar captura":
+                self.people_last_action = button
+
+        def reveal(event):
+            # Keyboard traversal scrolls the focused field/button into view.
+            canvas = self.people_canvas
+            total = max(1, right.winfo_height())
+            y = event.widget.winfo_rooty() - right.winfo_rooty()
+            top = canvas.canvasy(0)
+            bottom = top + canvas.winfo_height()
+            if y < top:
+                canvas.yview_moveto(max(0, y - 5) / total)
+            elif y + event.widget.winfo_height() > bottom:
+                canvas.yview_moveto(max(0, y + event.widget.winfo_height() - canvas.winfo_height() + 5) / total)
+
+        def wheel(event):
+            amount = -1 if getattr(event, "num", None) == 4 or event.delta > 0 else 1
+            self.people_canvas.yview_scroll(amount, "units")
+            return "break"
+
+        def bind_panel(widget):
+            widget.bind("<FocusIn>", reveal, add="+")
+            widget.bind("<MouseWheel>", wheel, add="+")
+            widget.bind("<Button-4>", wheel, add="+")
+            widget.bind("<Button-5>", wheel, add="+")
+            for child in widget.winfo_children():
+                bind_panel(child)
+
+        bind_panel(right)
 
     def build_history(self):
         filters = ttk.Frame(self.history_tab)

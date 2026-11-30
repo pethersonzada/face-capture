@@ -33,3 +33,23 @@ class OperationsGuiTests(unittest.TestCase):
                 self.assertEqual(len(list(app.store.history())), 1)
             finally:
                 app.close()
+
+    def test_enrollment_actions_scroll_at_minimum_window_size(self):
+        import tkinter as tk
+        from face_capture.operations import OperationsApp
+        with tempfile.TemporaryDirectory() as directory:
+            root = tk.Tk()
+            with patch.object(OperationsApp, "refresh_cloud", lambda self: None):
+                app = OperationsApp(root, Store(Path(directory) / "layout.sqlite3"))
+            try:
+                root.geometry("960x690")
+                app.tabs.select(app.people_tab)
+                root.update()
+                app.people_canvas.yview_moveto(1)
+                root.update()
+                button = app.people_last_action
+                self.assertGreaterEqual(button.winfo_rooty(), app.people_canvas.winfo_rooty())
+                self.assertLessEqual(button.winfo_rooty() + button.winfo_height(),
+                                     app.people_canvas.winfo_rooty() + app.people_canvas.winfo_height())
+            finally:
+                app.close()

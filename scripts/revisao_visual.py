@@ -35,6 +35,12 @@ def main():
             for index, name in enumerate(("operacao", "pessoas", "relatorios")):
                 app.tabs.select(index)
                 capture(root, output / f"{prefix}-{name}.png")
+            if hasattr(app, "people_canvas"):
+                root.geometry("960x690+20+20")
+                app.tabs.select(app.people_tab)
+                root.update()
+                app.people_canvas.yview_moveto(1)
+                capture(root, output / f"{prefix}-pessoas-minimo.png")
         finally:
             app.close()
     root = tk.Tk()
