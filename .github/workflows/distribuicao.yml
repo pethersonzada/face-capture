@@ -1,7 +1,7 @@
 name: Distribuição do Studio
 on:
   push:
-    branches: [main, evolucao-prototipo]
+    branches: [main, evolucao-prototipo, revisao-visual]
   pull_request:
   workflow_dispatch:
 
@@ -39,6 +39,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -47,6 +49,19 @@ jobs:
       - name: Testar GUI e bibliotecas reais
         run: xvfb-run -a env FACE_CAPTURE_GUI_TEST=1 python -m unittest discover -s tests -v
       - run: python -m face_capture --check-runtime
+      - name: Capturar interface antes e depois em display virtual
+        if: github.ref_name == 'revisao-visual'
+        run: |
+          mkdir -p /tmp/face-baseline /tmp/face-desktop-review
+          git archive 1759b723680e2946f8f7ec94f1360de95dc332df | tar -x -C /tmp/face-baseline
+          (cd /tmp/face-baseline && xvfb-run -a -s '-screen 0 1366x900x24' env PYTHONPATH=/tmp/face-baseline REVIEW_PREFIX=antes python "$GITHUB_WORKSPACE/scripts/revisao_visual.py")
+          xvfb-run -a -s '-screen 0 1366x900x24' env PYTHONPATH="$GITHUB_WORKSPACE" python scripts/revisao_visual.py
+      - uses: actions/upload-artifact@v4
+        if: always() && github.ref_name == 'revisao-visual'
+        with:
+          name: revisao-visual-face-desktop
+          path: /tmp/face-desktop-review
+          if-no-files-found: warn
 
   windows-portatil:
     runs-on: windows-latest

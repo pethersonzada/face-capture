@@ -5,13 +5,14 @@ from tkinter import ttk
 
 from .camera import Camera
 from .brand import install_brand, mark, about
+from .theme import apply_ledger_theme
 from .session import Session
 
-BG = "#101827"
-PANEL = "#1b2638"
-INK = "#f0f4fb"
-MUTED = "#afbdd0"
-ACCENT = "#2563eb"
+BG = "#f3efe4"
+PANEL = "#fffaf0"
+INK = "#25352d"
+MUTED = "#536158"
+ACCENT = "#365d47"
 
 
 class App:
@@ -41,11 +42,10 @@ class App:
         self.tick()
 
     def build(self, engine_name):
-        style = ttk.Style(self.root)
-        style.theme_use("clam")
+        style = apply_ledger_theme(self.root)
         style.configure("TButton", font=("Arial", 11), padding=9)
         style.configure("Accent.TButton", background=ACCENT, foreground="white")
-        style.map("Accent.TButton", background=[("disabled", "#45536a"), ("active", "#1d4ed8")])
+        style.map("Accent.TButton", background=[("disabled", "#64766a"), ("active", "#254733")])
         style.configure("Consent.TCheckbutton", background=PANEL, foreground=INK)
         style.map("Consent.TCheckbutton", background=[("active", PANEL)])
 
@@ -53,10 +53,10 @@ class App:
         header.pack(fill="x", padx=28, pady=(24, 16))
         mark(header, self.root, BG).pack(side="left", padx=(0, 14))
         ttk.Button(header, text="Sobre", command=lambda: about(self.root)).pack(side="right")
-        tk.Label(header, text="FACE RECOGNITION", bg=BG, fg="#8fb7ff",
+        tk.Label(header, text="FACE RECOGNITION", bg=BG, fg="#365d47",
                  font=("Arial", 11, "bold")).pack(anchor="w")
         tk.Label(header, text="Studio de demonstração", bg=BG, fg=INK,
-                 font=("Arial", 25, "bold")).pack(anchor="w", pady=4)
+                 font=("Georgia", 25, "bold")).pack(anchor="w", pady=4)
         tk.Label(header, text=f"{engine_name}  •  Processamento local  •  Sessão temporária",
                  bg=BG, fg=MUTED, font=("Arial", 11)).pack(anchor="w")
 
@@ -72,7 +72,7 @@ class App:
 
         tk.Label(left, text="VISUALIZAÇÃO", bg=PANEL, fg=MUTED,
                  font=("Arial", 10, "bold")).pack(anchor="w", pady=(0, 12))
-        self.preview = tk.Label(left, bg="#0a101c", fg=MUTED,
+        self.preview = tk.Label(left, bg="#e5e9dd", fg=MUTED,
                                 text="Simulação sem câmera\n\nUse os botões para testar o fluxo." if self.simulated else "Câmera desligada",
                                 font=("Arial", 14))
         self.preview.pack(fill="both", expand=True)

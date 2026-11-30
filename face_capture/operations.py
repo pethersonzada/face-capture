@@ -8,6 +8,7 @@ from tkinter import filedialog, messagebox, ttk
 from .biometrics import DescriptorEngine, Gallery
 from .camera import Camera
 from .brand import install_brand, mark, about
+from .theme import apply_ledger_theme
 from .cloud import check_cloud
 from .reports import export_csv, export_xlsx
 from .session import CaptureError
@@ -67,7 +68,7 @@ class OperationsApp:
         root.title("Face Recognition Studio 0.3.2 | Presença")
         root.geometry("1170x780")
         root.minsize(960, 690)
-        root.configure(bg="#101827")
+        root.configure(bg="#f3efe4")
         install_brand(root)
         root.protocol("WM_DELETE_WINDOW", self.close)
         self.build()
@@ -77,21 +78,20 @@ class OperationsApp:
         self.tick_id = root.after(80, self.tick)
 
     def build(self):
-        style = ttk.Style(self.root)
-        style.theme_use("clam")
+        style = apply_ledger_theme(self.root)
         style.configure("TButton", padding=7)
         style.configure("Treeview", rowheight=28)
         style.configure("TNotebook.Tab", padding=(16, 9))
-        header = tk.Frame(self.root, bg="#101827")
+        header = tk.Frame(self.root, bg="#f3efe4")
         header.pack(fill="x", padx=24, pady=18)
         mark(header, self.root).pack(side="left", padx=(0, 14))
-        tk.Label(header, text="FACE RECOGNITION  /  STUDIO", bg="#101827", fg="#8fb7ff",
+        tk.Label(header, text="FACE RECOGNITION  /  STUDIO", bg="#f3efe4", fg="#365d47",
                  font=("Arial", 11, "bold")).pack(anchor="w")
-        tk.Label(header, text="Central de presença", bg="#101827", fg="#f0f4fb",
-                 font=("Arial", 24, "bold")).pack(anchor="w")
+        tk.Label(header, text="Central de presença", bg="#f3efe4", fg="#25352d",
+                 font=("Georgia", 24, "bold")).pack(anchor="w")
         tk.Label(header, text="Terminal local supervisionado • " + self.engine.key,
-                 bg="#101827", fg="#afbdd0").pack(anchor="w", pady=(5, 0))
-        tk.Label(header, textvariable=self.cloud_status, bg="#101827", fg="#afbdd0").pack(anchor="w", pady=(5, 0))
+                 bg="#f3efe4", fg="#536158").pack(anchor="w", pady=(5, 0))
+        tk.Label(header, textvariable=self.cloud_status, bg="#f3efe4", fg="#536158").pack(anchor="w", pady=(5, 0))
         ttk.Button(header, text="Verificar conexão", command=self.refresh_cloud).pack(anchor="e")
         ttk.Button(header, text="Sobre", command=lambda: about(self.root)).pack(anchor="e")
         self.tabs = ttk.Notebook(self.root)
@@ -105,12 +105,12 @@ class OperationsApp:
         self.build_people()
         self.build_history()
         self.tabs.bind("<<NotebookTabChanged>>", self.tab_changed)
-        footer = tk.Frame(self.root, bg="#101827")
+        footer = tk.Frame(self.root, bg="#f3efe4")
         footer.pack(fill="x", padx=24, pady=10)
-        tk.Label(footer, textvariable=self.status, bg="#101827", fg="#f0f4fb",
+        tk.Label(footer, textvariable=self.status, bg="#f3efe4", fg="#25352d",
                  wraplength=1000, justify="left").pack(anchor="w")
         tk.Button(footer, text="Privacidade e uso", command=lambda: messagebox.showinfo("Privacidade", NOTICE, parent=self.root),
-                  bg="#253750", fg="white", relief="flat").pack(anchor="e")
+                  bg="#365d47", fg="white", relief="flat").pack(anchor="e")
 
     def field(self, parent, label, variable, width=24):
         ttk.Label(parent, text=label).pack(anchor="w")
@@ -119,13 +119,14 @@ class OperationsApp:
         return entry
 
     def preview_label(self, parent):
-        label = tk.Label(parent, text="Câmera desligada", bg="#0a101c", fg="#afbdd0", font=("Arial", 13))
+        label = tk.Label(parent, text="Câmera desligada", bg="#e5e9dd", fg="#536158", font=("Arial", 13))
         label.pack(fill="both", expand=True, pady=(4, 8))
         return label
 
     def build_operation(self):
         left = ttk.Frame(self.operation)
         left.pack(side="left", fill="both", expand=True, padx=(0, 14))
+        ttk.Label(left, text="VISUALIZAÇÃO LOCAL", font=("Arial", 10, "bold")).pack(anchor="w", pady=(0, 6))
         self.op_preview = self.preview_label(left)
         right = ttk.Frame(self.operation, width=330)
         right.pack(side="right", fill="y")
@@ -133,13 +134,13 @@ class OperationsApp:
         ttk.Checkbutton(right, text="Terminal supervisionado e participantes autorizados",
                         variable=self.operator_confirm, command=self.operator_changed).pack(anchor="w")
         self.field(right, "Intervalo entre registros (segundos)", self.cooldown)
-        ttk.Button(right, text="Iniciar câmera e operação", command=self.start_operation).pack(fill="x", pady=4)
+        ttk.Button(right, text="Iniciar câmera e operação", style="Accent.TButton", command=self.start_operation).pack(fill="x", pady=4)
         ttk.Button(right, text="Parar operação", command=self.stop).pack(fill="x", pady=4)
         ttk.Label(right, textvariable=self.result, wraplength=310, font=("Arial", 13, "bold")).pack(anchor="w", pady=14)
         ttk.Separator(right).pack(fill="x", pady=8)
         ttk.Label(right, text="Registro manual", font=("Arial", 14, "bold")).pack(anchor="w")
         self.field(right, "Matrícula", self.manual)
-        ttk.Button(right, text="Confirmar presença manual", command=self.record_manual).pack(fill="x")
+        ttk.Button(right, text="Confirmar presença manual", style="Accent.TButton", command=self.record_manual).pack(fill="x")
         ttk.Label(right, text="A distância exibida não representa porcentagem de confiança.",
                   wraplength=310).pack(anchor="w", pady=12)
 
@@ -176,12 +177,12 @@ class OperationsApp:
         self.field(right, "Matrícula / ID", self.code)
         self.field(right, "Nome", self.name)
         self.field(right, "Função / turma", self.role)
-        ttk.Button(right, text="Salvar pessoa", command=self.add_person).pack(fill="x")
+        ttk.Button(right, text="Salvar pessoa", style="Accent.TButton", command=self.add_person).pack(fill="x")
         ttk.Separator(right).pack(fill="x", pady=10)
         ttk.Label(right, text="Biometria da pessoa selecionada", font=("Arial", 12, "bold")).pack(anchor="w")
         ttk.Checkbutton(right, text="Adulto autorizou este cadastro específico",
                         variable=self.consent, command=self.consent_changed).pack(anchor="w")
-        self.enroll_preview = tk.Label(right, text="Câmera desligada", bg="#0a101c", fg="#afbdd0", height=5)
+        self.enroll_preview = tk.Label(right, text="Câmera desligada", bg="#e5e9dd", fg="#536158", height=5)
         self.enroll_preview.pack(fill="both", expand=True, pady=5)
         ttk.Label(right, textvariable=self.sample_count).pack(anchor="w")
         ttk.Label(right, textvariable=self.quality, wraplength=310).pack(anchor="w")
