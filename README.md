@@ -115,3 +115,13 @@ O aviso e a revogação são controles técnicos iniciais, não certificação d
 MIT, conforme [LICENSE](LICENSE). Dependências e modelos de terceiros têm licenças próprias. A distribuição exige revisão de avisos e componentes nativos.
 
 Marca oficial: `face_capture/assets/brand.svg`. A interface usa PNG derivado; o executável inclui ICO de 256, 64, 32 e 16 px. O CI inspeciona o recurso PE do executável.
+
+### Verificação de integridade no PowerShell
+
+Na pasta que contém o ZIP interno da distribuição, execute:
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\FaceCaptureStudio-0.3.2-Windows-x64.zip'
+```
+
+Compare o campo `Hash` com o SHA-256 publicado por uma fonte confiável da mesma distribuição, quando disponível. Calcular o hash isoladamente não autentica a origem do arquivo.
