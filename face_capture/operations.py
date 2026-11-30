@@ -83,17 +83,27 @@ class OperationsApp:
         style.configure("Treeview", rowheight=28)
         style.configure("TNotebook.Tab", padding=(16, 9))
         header = tk.Frame(self.root, bg="#f3efe4")
-        header.pack(fill="x", padx=24, pady=18)
+        header.pack(fill="x", padx=24, pady=(16, 12))
         mark(header, self.root).pack(side="left", padx=(0, 14))
-        tk.Label(header, text="FACE RECOGNITION  /  STUDIO", bg="#f3efe4", fg="#365d47",
-                 font=("Arial", 11, "bold")).pack(anchor="w")
-        tk.Label(header, text="Central de presença", bg="#f3efe4", fg="#25352d",
+        controls = tk.Frame(header, bg="#f3efe4")
+        controls.pack(side="right", padx=(14, 0))
+        ttk.Button(controls, text="Verificar conexão", command=self.refresh_cloud).pack(fill="x", pady=(0, 5))
+        ttk.Button(controls, text="Sobre", command=lambda: about(self.root)).pack(fill="x")
+        identity = tk.Frame(header, bg="#f3efe4")
+        identity.pack(side="left", fill="x", expand=True)
+        tk.Label(identity, text="FACE RECOGNITION  /  STUDIO", bg="#f3efe4", fg="#365d47",
+                 font=("Arial", 10, "bold")).pack(anchor="w")
+        tk.Label(identity, text="Central de presença", bg="#f3efe4", fg="#25352d",
                  font=("Georgia", 24, "bold")).pack(anchor="w")
-        tk.Label(header, text="Terminal local supervisionado • " + self.engine.key,
-                 bg="#f3efe4", fg="#536158").pack(anchor="w", pady=(5, 0))
-        tk.Label(header, textvariable=self.cloud_status, bg="#f3efe4", fg="#536158").pack(anchor="w", pady=(5, 0))
-        ttk.Button(header, text="Verificar conexão", command=self.refresh_cloud).pack(anchor="e")
-        ttk.Button(header, text="Sobre", command=lambda: about(self.root)).pack(anchor="e")
+        tk.Label(identity, text="Terminal local supervisionado • " + self.engine.key,
+                 bg="#f3efe4", fg="#536158").pack(anchor="w", pady=(3, 0))
+        tk.Label(identity, textvariable=self.cloud_status, bg="#f3efe4", fg="#536158").pack(anchor="w", pady=(3, 0))
+        footer = tk.Frame(self.root, bg="#f3efe4")
+        footer.pack(side="bottom", fill="x", padx=24, pady=(8, 12))
+        ttk.Button(footer, text="Privacidade e uso", style="Accent.TButton",
+                   command=lambda: messagebox.showinfo("Privacidade", NOTICE, parent=self.root)).pack(side="right", padx=(10, 0))
+        tk.Label(footer, textvariable=self.status, bg="#f3efe4", fg="#25352d",
+                 wraplength=700, justify="left").pack(side="left", fill="x", expand=True)
         self.tabs = ttk.Notebook(self.root)
         self.tabs.pack(fill="both", expand=True, padx=24)
         self.operation = ttk.Frame(self.tabs, padding=16)
@@ -105,12 +115,6 @@ class OperationsApp:
         self.build_people()
         self.build_history()
         self.tabs.bind("<<NotebookTabChanged>>", self.tab_changed)
-        footer = tk.Frame(self.root, bg="#f3efe4")
-        footer.pack(fill="x", padx=24, pady=10)
-        tk.Label(footer, textvariable=self.status, bg="#f3efe4", fg="#25352d",
-                 wraplength=1000, justify="left").pack(anchor="w")
-        tk.Button(footer, text="Privacidade e uso", command=lambda: messagebox.showinfo("Privacidade", NOTICE, parent=self.root),
-                  bg="#365d47", fg="white", relief="flat").pack(anchor="e")
 
     def field(self, parent, label, variable, width=24):
         ttk.Label(parent, text=label).pack(anchor="w")
