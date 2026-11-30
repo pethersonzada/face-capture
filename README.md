@@ -125,3 +125,20 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\FaceCaptureStudio-0.3.2-Windows-x
 ```
 
 Compare o campo `Hash` com o SHA-256 publicado por uma fonte confiável da mesma distribuição, quando disponível. Calcular o hash isoladamente não autentica a origem do arquivo.
+
+### Iniciar sem consulta de rede
+
+No PowerShell:
+
+```powershell
+$env:FACE_RECOGNITION_OFFLINE = '1'
+python -m face_capture --operations --engine lbph
+```
+
+Em shells POSIX:
+
+```bash
+FACE_RECOGNITION_OFFLINE=1 python -m face_capture --operations --engine lbph
+```
+
+A configuração vale para o processo iniciado com esse ambiente.
