@@ -29,7 +29,7 @@ jobs:
           cd /tmp
           /tmp/studio-wheel/bin/face-capture --headless-demo
           /tmp/studio-wheel/bin/face-capture --check-mvp
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: face-capture-python
           path: dist/
@@ -56,7 +56,7 @@ jobs:
           git archive 1759b723680e2946f8f7ec94f1360de95dc332df | tar -x -C /tmp/face-baseline
           (cd /tmp/face-baseline && xvfb-run -a -s '-screen 0 1366x900x24' env PYTHONPATH=/tmp/face-baseline REVIEW_PREFIX=antes python "$GITHUB_WORKSPACE/scripts/revisao_visual.py")
           xvfb-run -a -s '-screen 0 1366x900x24' env PYTHONPATH="$GITHUB_WORKSPACE" python scripts/revisao_visual.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always() && github.ref_name == 'revisao-visual'
         with:
           name: revisao-visual-face-desktop
@@ -102,7 +102,7 @@ jobs:
           Compress-Archive -Path dist/FaceCaptureStudio -DestinationPath FaceCaptureStudio-0.3.2-Windows-x64.zip
           $hash = (Get-FileHash FaceCaptureStudio-0.3.2-Windows-x64.zip -Algorithm SHA256).Hash.ToLower()
           "$hash  FaceCaptureStudio-0.3.2-Windows-x64.zip" | Out-File -Encoding ascii SHA256SUMS.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: face-capture-studio-0.3.2-windows-x64
           path: |
@@ -120,7 +120,7 @@ jobs:
       - run: python -m pip install pip-audit==2.10.1
       - name: Auditar dependências de execução clássicas
         run: python -m pip_audit --strict -r requirements.txt --format json --output auditoria.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: auditoria-dependencias
